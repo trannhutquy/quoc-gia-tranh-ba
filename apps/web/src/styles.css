@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.trade-route-flow {
+  stroke-dasharray: 7 7;
+  animation: dashFlow 1.4s linear infinite;
+}

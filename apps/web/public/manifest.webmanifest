@@ -1,0 +1,10 @@
+{
+  "name": "Đại Chiến Lược: Quốc Gia Tranh Bá",
+  "short_name": "Quốc Gia Tranh Bá",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "lang": "vi",
+  "description": "Mô phỏng quản trị quốc gia, xuất nhập khẩu chiến lược và liên minh 6–10 nước."
+}
