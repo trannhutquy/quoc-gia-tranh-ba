@@ -5,3 +5,5 @@ export * from "./data/nationsCatalog.js";
 export * from "./data/ministersAndLaws.js";
 export * from "./data/eventsCatalog.js";
 export * from "./engine/createWorld.js";
+export * from "./engine/commoditiesAndEconomy.js";
+export * from "./engine/politicsAndVictory.js";
