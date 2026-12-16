@@ -7,3 +7,7 @@ export * from "./data/eventsCatalog.js";
 export * from "./engine/createWorld.js";
 export * from "./engine/commoditiesAndEconomy.js";
 export * from "./engine/politicsAndVictory.js";
+export * from "./engine/conflictAndEspionage.js";
+export * from "./engine/tradeAndBlocs.js";
+export * from "./engine/eventResolver.js";
+export * from "./engine/resolveWorldTurn.js";
