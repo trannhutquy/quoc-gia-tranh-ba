@@ -1,0 +1,22 @@
+{
+  "name": "quoc-gia-tranh-ba",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "build": "npm run build --workspace=@quoc-gia/shared && npm run build --workspace=@quoc-gia/web && npm run build --workspace=@quoc-gia/server",
+    "start": "node apps/server/dist/index.js",
+    "dev:server": "npm run dev --workspace=@quoc-gia/server",
+    "dev:web": "npm run dev --workspace=@quoc-gia/web"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}
