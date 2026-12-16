@@ -11,3 +11,4 @@ export * from "./engine/conflictAndEspionage.js";
 export * from "./engine/tradeAndBlocs.js";
 export * from "./engine/eventResolver.js";
 export * from "./engine/resolveWorldTurn.js";
+export * from "./ai/botController.js";

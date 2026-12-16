@@ -243,7 +243,13 @@ export const NationStateSchema = z.object({
     bankruptStreak: z.number(),
     lowApprovalStreak: z.number(),
   }),
-  commodities: z.record(CommodityIdSchema, CommodityMetricSchema),
+  commodities: z.object({
+    food: CommodityMetricSchema,
+    energy: CommodityMetricSchema,
+    materials: CommodityMetricSchema,
+    tech: CommodityMetricSchema,
+    arms: CommodityMetricSchema,
+  }),
   regions: z.record(z.string(), RegionStateSchema),
   economy: z.object({
     taxes: z.object({
@@ -283,9 +289,21 @@ export const NationStateSchema = z.object({
     unicornNames: z.array(z.string()),
   }),
   cabinet: z.object({
-    ministers: z.record(MinistryIdSchema, MinisterSchema),
+    ministers: z.object({
+      finance: MinisterSchema,
+      interior: MinisterSchema,
+      defense: MinisterSchema,
+      justice: MinisterSchema,
+      foreign: MinisterSchema,
+    }),
   }),
-  factions: z.record(FactionIdSchema, FactionStateSchema),
+  factions: z.object({
+    military: FactionStateSchema,
+    bureaucracy: FactionStateSchema,
+    oligarchs: FactionStateSchema,
+    labor: FactionStateSchema,
+    middleClass: FactionStateSchema,
+  }),
   policies: z.object({
     enacted: z.array(z.string()),
   }),
@@ -426,7 +444,13 @@ export const WorldStateSchema = z.object({
     turnTimerSeconds: z.number().int().nonnegative(),
   }),
   worldMarket: z.object({
-    basePrices: z.record(CommodityIdSchema, z.number().positive()),
+    basePrices: z.object({
+      food: z.number().positive(),
+      energy: z.number().positive(),
+      materials: z.number().positive(),
+      tech: z.number().positive(),
+      arms: z.number().positive(),
+    }),
   }),
   nations: z.record(z.string(), NationStateSchema),
   relations: z.record(z.string(), BilateralRelationSchema),
