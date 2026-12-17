@@ -39,21 +39,29 @@ export function DiplomacyChatDrawer() {
   };
 
   return (
-    <div className="fixed inset-y-0 right-0 z-40 w-full max-w-md bg-[#0b1c2e] border-l border-[rgba(148,180,204,0.24)] shadow-2xl flex flex-col">
+    <div className="fixed inset-0 z-40 flex justify-end">
+      <button
+        type="button"
+        aria-label="Đóng điện đàm"
+        onClick={() => setShowChatDrawer(false)}
+        className="absolute inset-0 bg-black/45 sm:bg-black/25"
+      />
+      <div className="relative h-full w-full sm:max-w-md bg-[#0b1c2e] border-l border-[rgba(148,180,204,0.24)] shadow-2xl flex flex-col anim-slide-right">
       <div className="flex items-center justify-between px-4 py-3.5 border-b border-[rgba(148,180,204,0.16)]">
-        <div className="font-bold text-[#f3d489] flex items-center gap-2 text-sm">
-          <MessageSquare className="w-4 h-4" />
-          Đường Dây Nóng Ngoại Giao & Liên Minh
+        <div className="font-bold text-[#f3d489] flex items-center gap-2 text-sm min-w-0">
+          <MessageSquare className="w-4 h-4 shrink-0" />
+          <span className="truncate">Đường Dây Nóng Ngoại Giao</span>
         </div>
         <button
           onClick={() => setShowChatDrawer(false)}
-          className="p-1.5 rounded-lg hover:bg-[#13273d] text-[#93a8bc]"
+          className="p-2 rounded-lg hover:bg-[#13273d] text-[#93a8bc] shrink-0"
+          aria-label="Đóng"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="flex gap-1.5 p-3 border-b border-[rgba(148,180,204,0.16)] text-xs">
+      <div className="flex gap-1.5 p-3 border-b border-[rgba(148,180,204,0.16)] text-xs overflow-x-auto">
         {(
           [
             ["global", "Toàn Thế Giới"],
@@ -68,7 +76,7 @@ export function DiplomacyChatDrawer() {
               setChannel(ch);
               setTargetId("");
             }}
-            className={`px-3 py-1.5 rounded-lg font-bold ${
+            className={`px-3 py-2 rounded-lg font-bold whitespace-nowrap shrink-0 ${
               channel === ch
                 ? "bg-[#e7b85a] text-[#1a1407]"
                 : "bg-[#13273d] text-[#c7d8e8]"
@@ -165,6 +173,7 @@ export function DiplomacyChatDrawer() {
           </button>
         </form>
       )}
+      </div>
     </div>
   );
 }

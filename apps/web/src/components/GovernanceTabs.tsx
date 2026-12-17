@@ -321,12 +321,12 @@ export function GovernanceTabs() {
                   return (
                     <div
                       key={cid}
-                      className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-[#0b1c2e]/86 border border-[rgba(148,180,204,0.16)]"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 p-2.5 rounded-lg bg-[#0b1c2e]/86 border border-[rgba(148,180,204,0.16)]"
                     >
-                      <span className="font-semibold text-[#dbe8f5]">
+                      <span className="font-semibold text-[#dbe8f5] text-xs sm:text-sm">
                         {COMMODITY_LABELS_VI[cid]}
                       </span>
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs">
                         <span className="text-[#93a8bc]">
                           Cung <b className="text-[#f4f8fc]">{b.supply}</b> / Cầu{" "}
                           <b className="text-[#f4f8fc]">{b.demand}</b>
@@ -532,16 +532,16 @@ export function GovernanceTabs() {
                               : `Viện trợ liên minh ${p.amount} tỷ`}
                         </div>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex gap-2 w-full sm:w-auto">
                         <button
                           onClick={() => respondToProposal(p.id, true)}
-                          className="px-3 py-1.5 rounded-lg bg-[#2f8f62] hover:bg-[#39a774] text-[#f4f8fc] font-bold"
+                          className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-[#2f8f62] hover:bg-[#39a774] text-[#f4f8fc] font-bold"
                         >
                           Chấp Thuận
                         </button>
                         <button
                           onClick={() => respondToProposal(p.id, false)}
-                          className="px-3 py-1.5 rounded-lg bg-[#13273d] hover:bg-slate-700 text-[#c7d8e8] font-bold"
+                          className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-[#13273d] hover:bg-slate-700 text-[#c7d8e8] font-bold"
                         >
                           Từ Chối
                         </button>
@@ -555,14 +555,14 @@ export function GovernanceTabs() {
             {/* Partner Selector + Bilateral Trade Deal Form */}
             {partner && (
               <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="font-bold text-[#f3d489] text-sm">
                     Ký Hợp Đồng Xuất Nhập Khẩu & Thuế Quan Song Phương
                   </div>
                   <select
                     value={partner.id}
                     onChange={(e) => selectForeignNation(e.target.value)}
-                    className="px-3 py-1.5 rounded-lg bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)] font-bold text-[#f4f8fc]"
+                    className="w-full sm:w-auto px-3 py-2 rounded-lg bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)] font-bold text-[#f4f8fc] text-sm"
                   >
                     {foreignList.map((fn) => (
                       <option key={fn.id} value={fn.id}>
@@ -572,7 +572,7 @@ export function GovernanceTabs() {
                   </select>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-5 gap-2">
                   <div>
                     <label className="block text-[11px] text-[#93a8bc] mb-1">
                       Chiều giao dịch
@@ -696,8 +696,8 @@ export function GovernanceTabs() {
 
                   return (
                     <div className="pt-3 border-t border-[rgba(148,180,204,0.16)] space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span className="text-xs sm:text-sm">
                           Thuế quan đánh lên hàng từ {partner.setup.name}:{" "}
                           <b className="text-[#f3d489]">
                             {Math.round(currentTariff * 100)}%
@@ -716,7 +716,7 @@ export function GovernanceTabs() {
                               },
                             })
                           }
-                          className="w-36 accent-amber-500"
+                          className="w-full sm:w-36 accent-amber-500"
                         />
                       </div>
 

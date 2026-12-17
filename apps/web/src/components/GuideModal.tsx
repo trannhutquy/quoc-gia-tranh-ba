@@ -96,7 +96,7 @@ export function GuideModal() {
         </div>
 
         <div className="p-5 overflow-y-auto space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="panel-soft rounded-xl p-4">
               <div className="text-[11px] uppercase tracking-wider text-[#93a8bc] font-bold mb-1">Mục tiêu</div>
               <p className="text-sm text-[#dbe8f5] leading-relaxed">

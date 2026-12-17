@@ -88,39 +88,41 @@ export function WorldAndDomesticMap() {
   };
 
   return (
-    <section className="bg-[#0b1c2e]/86 border border-[rgba(148,180,204,0.16)] rounded-2xl p-3.5 md:p-4 flex flex-col gap-3">
+    <section className="bg-[#0b1c2e]/86 border border-[rgba(148,180,204,0.16)] rounded-2xl p-3 md:p-4 flex flex-col gap-3">
       {/* Map Switcher & Lens Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 -mx-1 px-1">
           <button
             type="button"
             onClick={() => setMapMode("world")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+            className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
               mapMode === "world"
                 ? "bg-[#e7b85a] text-[#1a1407]"
                 : "bg-[#13273d] text-[#c7d8e8] hover:bg-slate-700"
             }`}
           >
             <Globe2 className="w-3.5 h-3.5" />
-            Bản đồ Khu vực ({Object.keys(world.nations).length} Nước)
+            <span className="sm:hidden">Khu vực ({Object.keys(world.nations).length})</span>
+            <span className="hidden sm:inline">Bản đồ Khu vực ({Object.keys(world.nations).length} Nước)</span>
           </button>
           <button
             type="button"
             onClick={() => setMapMode("domestic")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+            className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
               mapMode === "domestic"
                 ? "bg-[#e7b85a] text-[#1a1407]"
                 : "bg-[#13273d] text-[#c7d8e8] hover:bg-slate-700"
             }`}
           >
             <Landmark className="w-3.5 h-3.5" />
-            Bản đồ Nội địa (5 Vùng)
+            <span className="sm:hidden">Nội địa (5 vùng)</span>
+            <span className="hidden sm:inline">Bản đồ Nội địa (5 Vùng)</span>
           </button>
         </div>
 
         {mapMode === "world" && (
-          <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-[#93a8bc]">Lớp màu:</span>
+          <div className="flex items-center gap-1.5 text-xs overflow-x-auto pb-0.5 -mx-1 px-1">
+            <span className="text-[#93a8bc] shrink-0">Lớp màu:</span>
             {(
               [
                 ["bloc", "Liên minh"],
@@ -132,7 +134,7 @@ export function WorldAndDomesticMap() {
                 key={key}
                 type="button"
                 onClick={() => setMapLens(key)}
-                className={`px-2.5 py-1 rounded-lg font-semibold ${
+                className={`px-2.5 py-1.5 rounded-lg font-semibold whitespace-nowrap shrink-0 ${
                   mapLens === key
                     ? "bg-slate-700 text-[#f3d489] border border-[#e7b85a]/40"
                     : "bg-[#08131f] text-[#93a8bc]"
@@ -150,7 +152,7 @@ export function WorldAndDomesticMap() {
         <div className="relative rounded-xl overflow-hidden bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
           <svg
             viewBox="0 0 1000 620"
-            className="w-full h-auto max-h-[430px] select-none"
+            className="w-full h-auto min-h-[260px] sm:min-h-[320px] max-h-[430px] select-none"
           >
             <defs>
               <pattern
@@ -343,7 +345,7 @@ export function WorldAndDomesticMap() {
               <button
                 type="button"
                 onClick={() => setActiveTab("trade")}
-                className="px-3.5 py-2 rounded-xl btn-primary font-bold flex items-center gap-1.5"
+                className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl btn-primary font-bold flex items-center justify-center gap-1.5"
               >
                 <ArrowRightLeft className="w-3.5 h-3.5" />
                 Giao Thương & Liên Minh
@@ -354,7 +356,7 @@ export function WorldAndDomesticMap() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="md:col-span-2 rounded-xl overflow-hidden bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
-            <svg viewBox="0 0 600 440" className="w-full h-auto max-h-[380px]">
+            <svg viewBox="0 0 600 440" className="w-full h-auto min-h-[240px] sm:min-h-[300px] max-h-[380px]">
               <rect width="600" height="440" fill="#020617" />
               {regionsList.map((reg) => {
                 const isSel = activeRegion?.id === reg.id;

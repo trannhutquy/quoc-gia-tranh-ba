@@ -17,7 +17,7 @@ export default function App() {
 
   if (mode === "menu" || mode === "online-lobby") {
     return (
-      <div className="app-shell">
+      <div className="app-shell paper-theme">
         <HomeAndLobby />
         <SaveManagerModal />
         <GuideModal />
@@ -26,7 +26,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell min-h-screen flex flex-col">
+    <div className="app-shell paper-theme min-h-screen flex flex-col">
       <TopCommandBar />
 
       {(toastMessageVi || errorBannerVi) && (
