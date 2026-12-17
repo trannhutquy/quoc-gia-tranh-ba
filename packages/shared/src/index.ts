@@ -12,3 +12,4 @@ export * from "./engine/tradeAndBlocs.js";
 export * from "./engine/eventResolver.js";
 export * from "./engine/resolveWorldTurn.js";
 export * from "./ai/botController.js";
+export * from "./room/serverlessRoomEngine.js";

@@ -2,5 +2,7 @@ node_modules/
 dist/
 data/
 .superpowers/
+.vercel/
+.env*
 *.log
 .DS_Store

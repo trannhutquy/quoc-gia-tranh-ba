@@ -19,6 +19,10 @@ import {
   WorldState,
 } from "@quoc-gia/shared";
 import { isAudioMuted, playSfx, setAudioMuted } from "../audio/soundEffects.js";
+import {
+  HttpRoomClient,
+  resolveHttpRoomEndpoint,
+} from "../network/httpRoomClient.js";
 import { GameWsClient, resolveDefaultWsUrl } from "../network/wsClient.js";
 import {
   exportSaveToJsonString,
@@ -33,7 +37,13 @@ export type GovernanceTabId = "overview" | "economy" | "trade" | "cabinet" | "la
 
 const RECONNECT_STORAGE_KEY = "qgtb_online_session";
 
-let activeWs: GameWsClient | null = null;
+interface OnlineTransportClient {
+  connect: () => void;
+  send: (msg: import("@quoc-gia/shared").ClientMessage) => void;
+  close: () => void;
+}
+
+let activeWs: OnlineTransportClient | null = null;
 
 function slugifyVi(input: string): string {
   return input
@@ -133,14 +143,15 @@ export interface GameStoreState {
 }
 
 export const useGameStore = create<GameStoreState>((set, get) => {
-  const attachWs = (): GameWsClient => {
+  const attachWs = (): OnlineTransportClient => {
     if (activeWs) {
       activeWs.close();
     }
-    const url = resolveDefaultWsUrl(get().customServerUrl);
-    const client = new GameWsClient(
-      url,
-      (msg: ServerMessage) => {
+    const rawCustom = get().customServerUrl.trim();
+    const useExplicitWebSocket =
+      rawCustom.startsWith("ws://") || rawCustom.startsWith("wss://");
+
+    const onServerMsg = (msg: ServerMessage) => {
         if (msg.type === "joined_room") {
           try {
             localStorage.setItem(
@@ -211,27 +222,40 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           playSfx("crisis");
           set({ errorBannerVi: msg.messageVi });
         }
-      },
-      () => {
-        if (get().mode === "online-lobby" || get().mode === "online-playing") {
-          set({
-            errorBannerVi:
-              "Mất kết nối tới máy chủ Phòng Online. Bạn có thể bấm Kết nối lại bằng Mã phòng.",
-          });
-        }
-      },
-      () => {
-        const saved = get().getSavedOnlineSession();
-        if (saved && activeWs) {
-          activeWs.send({
-            type: "join_room",
-            roomCode: saved.roomCode,
-            displayName: "Nguyên Thủ",
-            reconnectToken: saved.reconnectToken,
-          });
-        }
+      };
+
+    const onDisconnect = () => {
+      if (get().mode === "online-lobby" || get().mode === "online-playing") {
+        set({
+          errorBannerVi:
+            "Mất kết nối tới máy chủ Phòng Online. Bạn có thể bấm Kết nối lại bằng Mã phòng.",
+        });
       }
-    );
+    };
+
+    const client: OnlineTransportClient = useExplicitWebSocket
+      ? new GameWsClient(
+          resolveDefaultWsUrl(rawCustom),
+          onServerMsg,
+          onDisconnect,
+          () => {
+            const saved = get().getSavedOnlineSession();
+            if (saved && activeWs) {
+              activeWs.send({
+                type: "join_room",
+                roomCode: saved.roomCode,
+                displayName: "Nguyên Thủ",
+                reconnectToken: saved.reconnectToken,
+              });
+            }
+          }
+        )
+      : new HttpRoomClient(
+          resolveHttpRoomEndpoint(rawCustom),
+          onServerMsg,
+          onDisconnect
+        );
+
     client.connect();
     activeWs = client;
     return client;
