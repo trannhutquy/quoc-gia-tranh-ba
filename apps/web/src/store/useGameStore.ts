@@ -78,6 +78,7 @@ export interface GameStoreState {
   showBriefingModal: boolean;
   showSaveModal: boolean;
   showChatDrawer: boolean;
+  showGuideModal: boolean;
   audioMuted: boolean;
   toastMessageVi: string | null;
   errorBannerVi: string | null;
@@ -92,6 +93,7 @@ export interface GameStoreState {
   setShowBriefingModal: (open: boolean) => void;
   setShowSaveModal: (open: boolean) => void;
   setShowChatDrawer: (open: boolean) => void;
+  setShowGuideModal: (open: boolean) => void;
   toggleAudioMute: () => void;
   clearBanners: () => void;
 
@@ -279,6 +281,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     showBriefingModal: false,
     showSaveModal: false,
     showChatDrawer: false,
+    showGuideModal: false,
     audioMuted: isAudioMuted(),
     toastMessageVi: null,
     errorBannerVi: null,
@@ -299,6 +302,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         toastMessageVi: null,
         showBriefingModal: false,
         showSaveModal: false,
+        showGuideModal: false,
       });
     },
 
@@ -310,6 +314,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     setShowBriefingModal: (open) => set({ showBriefingModal: open }),
     setShowSaveModal: (open) => set({ showSaveModal: open }),
     setShowChatDrawer: (open) => set({ showChatDrawer: open }),
+    setShowGuideModal: (open) => set({ showGuideModal: open }),
     toggleAudioMute: () => {
       const next = !get().audioMuted;
       setAudioMuted(next);

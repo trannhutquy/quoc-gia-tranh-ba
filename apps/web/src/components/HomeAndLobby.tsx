@@ -8,6 +8,7 @@ import {
   VictoryGoalId,
 } from "@quoc-gia/shared";
 import {
+  BookOpen,
   FolderOpen,
   Globe2,
   Play,
@@ -82,6 +83,7 @@ export function HomeAndLobby() {
   const errorBannerVi = useGameStore((s) => s.errorBannerVi);
   const setCustomServerUrl = useGameStore((s) => s.setCustomServerUrl);
   const setShowSaveModal = useGameStore((s) => s.setShowSaveModal);
+  const setShowGuideModal = useGameStore((s) => s.setShowGuideModal);
   const startOfflineMatch = useGameStore((s) => s.startOfflineMatch);
   const createOnlineRoom = useGameStore((s) => s.createOnlineRoom);
   const joinOnlineRoom = useGameStore((s) => s.joinOnlineRoom);
@@ -352,22 +354,65 @@ export function HomeAndLobby() {
                 <div className="panel-soft rounded-xl px-3 py-2 min-w-[84px]"><div className="font-display text-xl font-bold text-[#7ee2a8]">5</div><div className="text-[10px] uppercase tracking-wider text-[#93a8bc]">Hàng hóa</div></div>
                 <div className="panel-soft rounded-xl px-3 py-2 min-w-[84px]"><div className="font-display text-xl font-bold text-[#9bc8ff]">AI</div><div className="text-[10px] uppercase tracking-wider text-[#93a8bc]">Đối thủ</div></div>
               </div>
-              <button
-                onClick={() => setShowSaveModal(true)}
-                className="btn-secondary px-4 py-2.5 rounded-xl text-[#f3d489] font-semibold text-sm flex items-center gap-2"
-              >
-                <FolderOpen className="w-4 h-4" />
-                Nạp lưu trữ / File JSON
-              </button>
+              <div className="flex flex-wrap gap-2 justify-start md:justify-end">
+                <button
+                  onClick={() => setShowGuideModal(true)}
+                  className="btn-primary px-4 py-2.5 rounded-xl text-sm flex items-center gap-2"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  Hướng dẫn chơi
+                </button>
+                <button
+                  onClick={() => setShowSaveModal(true)}
+                  className="btn-secondary px-4 py-2.5 rounded-xl text-[#f3d489] font-semibold text-sm flex items-center gap-2"
+                >
+                  <FolderOpen className="w-4 h-4" />
+                  Nạp lưu trữ / File JSON
+                </button>
+              </div>
             </div>
           </div>
         </header>
 
         {errorBannerVi && (
-          <div className="p-3.5 rounded-xl bg-[#3a1218]/82 border border-[#f06a6a]/45 text-[#ffd6d6] text-sm">
+          <div className="p-3.5 rounded-xl bg-[#3a1218]/82 border border-[#f06a6a]/45 text-[#ffd6d6] text-sm anim-rise">
             {errorBannerVi}
           </div>
         )}
+
+        <div data-testid="quick-guide" className="panel-soft rounded-2xl p-4 md:p-5 anim-rise delay-1">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-[#f3d489] font-display font-bold text-base">
+                <BookOpen className="w-4 h-4" />
+                Cách chơi nhanh
+              </div>
+              <p className="text-xs text-[#93a8bc] mt-1 max-w-2xl">
+                Điều hành quốc gia theo từng quý: ra quyết sách nội chính, thương mại và ngoại giao, rồi chốt lượt để xem thế giới phản ứng.
+              </p>
+            </div>
+            <button
+              onClick={() => setShowGuideModal(true)}
+              className="btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold text-[#dbe8f5]"
+            >
+              Xem hướng dẫn đầy đủ
+            </button>
+          </div>
+          <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+            <div className="rounded-xl bg-[#08131f]/55 border border-[rgba(148,180,204,0.14)] p-3">
+              <div className="font-bold text-[#f4f8fc] mb-1">1. Thiết lập ván</div>
+              <p className="text-[#a9bdd0] leading-relaxed">Chọn quốc gia, thể chế, khát vọng và quy mô thế giới 6–10 nước.</p>
+            </div>
+            <div className="rounded-xl bg-[#08131f]/55 border border-[rgba(148,180,204,0.14)] p-3">
+              <div className="font-bold text-[#f4f8fc] mb-1">2. Ra quyết định</div>
+              <p className="text-[#a9bdd0] leading-relaxed">Xử lý sự kiện, ngân sách, thuế, thương mại, liên minh và nội chính.</p>
+            </div>
+            <div className="rounded-xl bg-[#08131f]/55 border border-[rgba(148,180,204,0.14)] p-3">
+              <div className="font-bold text-[#f4f8fc] mb-1">3. Chốt quý</div>
+              <p className="text-[#a9bdd0] leading-relaxed">Kết thúc lượt để mô phỏng kết quả và theo đuổi mục tiêu chiến thắng.</p>
+            </div>
+          </div>
+        </div>
 
         <div className="flex gap-3">
           <button

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
+  BookOpen,
   CheckCircle2,
   Clock,
   FastForward,
@@ -26,6 +27,7 @@ export function TopCommandBar() {
   const setShowSaveModal = useGameStore((s) => s.setShowSaveModal);
   const setShowChatDrawer = useGameStore((s) => s.setShowChatDrawer);
   const showChatDrawer = useGameStore((s) => s.showChatDrawer);
+  const setShowGuideModal = useGameStore((s) => s.setShowGuideModal);
   const toggleAudioMute = useGameStore((s) => s.toggleAudioMute);
   const endOfflineTurn = useGameStore((s) => s.endOfflineTurn);
   const submitOnlineTurn = useGameStore((s) => s.submitOnlineTurn);
@@ -191,8 +193,16 @@ export function TopCommandBar() {
           </button>
 
           <button
+            onClick={() => setShowGuideModal(true)}
+            className="p-2 rounded-lg bg-[#13273d] hover:bg-[#1a3552] text-[#dbe8f5]"
+            title="Hướng dẫn chơi"
+          >
+            <BookOpen className="w-4 h-4" />
+          </button>
+
+          <button
             onClick={() => setShowSaveModal(true)}
-            className="p-2 rounded-lg bg-[#13273d] hover:bg-slate-700 text-[#f3d489]"
+            className="p-2 rounded-lg bg-[#13273d] hover:bg-[#1a3552] text-[#f3d489]"
             title="Lưu Trữ & Xuất/Nhập File JSON"
           >
             <Save className="w-4 h-4" />

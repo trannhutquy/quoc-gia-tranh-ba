@@ -2,6 +2,7 @@ import React from "react";
 import { BriefingAndOutcomeModal } from "./components/BriefingAndOutcomeModal.js";
 import { DiplomacyChatDrawer } from "./components/DiplomacyChatDrawer.js";
 import { GovernanceTabs } from "./components/GovernanceTabs.js";
+import { GuideModal } from "./components/GuideModal.js";
 import { HomeAndLobby } from "./components/HomeAndLobby.js";
 import { SaveManagerModal } from "./components/SaveManagerModal.js";
 import { TopCommandBar } from "./components/TopCommandBar.js";
@@ -19,6 +20,7 @@ export default function App() {
       <div className="app-shell">
         <HomeAndLobby />
         <SaveManagerModal />
+        <GuideModal />
       </div>
     );
   }
@@ -55,6 +57,7 @@ export default function App() {
       <BriefingAndOutcomeModal />
       <SaveManagerModal />
       <DiplomacyChatDrawer />
+      <GuideModal />
     </div>
   );
 }
