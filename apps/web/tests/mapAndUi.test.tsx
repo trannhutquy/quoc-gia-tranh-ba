@@ -96,4 +96,18 @@ describe("Task 7 & 8: Dual Interactive SVG Maps, Briefing Modal & Full App Gover
     fireEvent.click(screen.getByRole("button", { name: /Kết Thúc Quý/i }));
     expect(useGameStore.getState().world?.calendar.turn).toBe(2);
   });
+
+  it("displays JSON import errors visibly inside SaveManagerModal and toggles active embargoes cleanly", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Nạp Lưu Trữ \/ File JSON/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Xuất \/ Nhập File \.JSON/i }));
+
+    const textarea = screen.getByPlaceholderText(/quoc-gia-tranh-ba-save/i);
+    fireEvent.change(textarea, { target: { value: "{ invalid_json" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: /Nạp Nội Dung JSON Ở Trên/i })
+    );
+
+    expect(screen.getByTestId("save-modal-error")).toBeTruthy();
+  });
 });

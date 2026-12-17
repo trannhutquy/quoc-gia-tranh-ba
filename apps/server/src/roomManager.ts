@@ -4,6 +4,7 @@ import path from "node:path";
 import type WebSocket from "ws";
 import {
   applyAcceptedProposal,
+  canApplyProposal,
   ChatMessage,
   ClientMessage,
   createInitialWorld,
@@ -13,12 +14,14 @@ import {
   generateBotTurnOrders,
   NationSetup,
   NationTurnOrders,
+  NewDiplomaticProposal,
   parseAndValidateSaveFile,
   PublicRoomMeta,
   resolveWorldTurn,
   RoomPlayerSeat,
   serializeWorldSave,
   ServerMessage,
+  unlockEndlessWorld,
   WorldSaveFile,
   WorldState,
 } from "@quoc-gia/shared";
@@ -70,6 +73,9 @@ function projectWorldForViewer(world: WorldState, viewerNationId: string): World
       nation.security.coupRisk = Math.round(nation.security.coupRisk / 20) * 20;
     }
   }
+  copy.pendingProposals = copy.pendingProposals.filter(
+    (p) => p.fromNationId === viewerNationId || p.toNationId === viewerNationId
+  );
   return copy;
 }
 
@@ -453,16 +459,20 @@ export class RoomManager {
       }
     }
 
-    // 2. New player joining lobby (or hot-joining an AI nation mid-game!)
+    // 2. New player joining lobby (or hot-joining an active non-collapsed AI nation)
     const allNationIds = Object.keys(room.world.nations);
     const preferred =
       msg.preferredNationId &&
       !room.seats.has(msg.preferredNationId) &&
-      room.world.nations[msg.preferredNationId]
+      room.world.nations[msg.preferredNationId] &&
+      !room.world.nations[msg.preferredNationId].collapsed
         ? msg.preferredNationId
         : undefined;
     const freeNationId =
-      preferred ?? allNationIds.find((nid) => !room.seats.has(nid));
+      preferred ??
+      allNationIds.find(
+        (nid) => !room.seats.has(nid) && !room.world.nations[nid].collapsed
+      );
 
     if (!freeNationId) {
       this.sendTo(ws, {
@@ -707,18 +717,33 @@ export class RoomManager {
 
   private onSendProposal(
     ws: WebSocket,
-    rawProposal: Omit<DiplomaticProposal, "id">
+    rawProposal: NewDiplomaticProposal
   ): void {
     const ctx = this.socketContext.get(ws);
     if (!ctx) return;
     const room = this.rooms.get(ctx.roomCode);
     if (!room || room.status !== "playing") return;
 
-    const proposal = {
+    if (rawProposal.type === "tradeDeal") {
+      const validParties =
+        (rawProposal.deal.exporterId === ctx.nationId &&
+          rawProposal.deal.importerId === rawProposal.toNationId) ||
+        (rawProposal.deal.importerId === ctx.nationId &&
+          rawProposal.deal.exporterId === rawProposal.toNationId);
+      if (!validParties) {
+        this.sendTo(ws, {
+          type: "error",
+          messageVi: "Hợp đồng thương mại chỉ được ký trực tiếp giữa hai quốc gia đàm phán.",
+        });
+        return;
+      }
+    }
+
+    const proposal: DiplomaticProposal = {
       ...rawProposal,
       id: `prop_${crypto.randomUUID().slice(0, 8)}`,
       fromNationId: ctx.nationId,
-    } as DiplomaticProposal;
+    };
 
     const targetNation = room.world.nations[proposal.toNationId];
     if (!targetNation || proposal.toNationId === ctx.nationId) return;
@@ -769,8 +794,21 @@ export class RoomManager {
     if (!prop || prop.toNationId !== ctx.nationId) return;
 
     const responderName = room.world.nations[ctx.nationId]?.setup.name ?? ctx.nationId;
+    let finalAccepted = accepted;
+    let msgVi = `${responderName} đã từ chối đề nghị ngoại giao.`;
+
     if (accepted) {
-      room.world = applyAcceptedProposal(room.world, prop);
+      const check = canApplyProposal(room.world, prop);
+      if (check.ok) {
+        room.world = applyAcceptedProposal(room.world, prop);
+        msgVi = `${responderName} đã chấp thuận và ký kết đề nghị ngoại giao!`;
+      } else {
+        finalAccepted = false;
+        room.world.pendingProposals = room.world.pendingProposals.filter(
+          (p) => p.id !== proposalId
+        );
+        msgVi = check.reasonVi ?? "Không đủ điều kiện hiệu lực để ký kết thỏa thuận.";
+      }
     } else {
       room.world.pendingProposals = room.world.pendingProposals.filter(
         (p) => p.id !== proposalId
@@ -778,22 +816,18 @@ export class RoomManager {
     }
 
     const senderSeat = room.seats.get(prop.fromNationId);
-    const msgVi = accepted
-      ? `${responderName} đã chấp thuận và ký kết đề nghị ngoại giao!`
-      : `${responderName} đã từ chối đề nghị ngoại giao.`;
-
     if (senderSeat) {
       this.sendTo(senderSeat.socket, {
         type: "proposal_resolved",
         proposalId,
-        accepted,
+        accepted: finalAccepted,
         messageVi: msgVi,
       });
     }
     this.sendTo(ws, {
       type: "proposal_resolved",
       proposalId,
-      accepted,
+      accepted: finalAccepted,
       messageVi: msgVi,
     });
 
@@ -848,11 +882,18 @@ export class RoomManager {
     const room = this.rooms.get(ctx.roomCode);
     if (!room) return;
 
+    const isHost = room.hostNationId === ctx.nationId;
+    const exportedWorld = isHost
+      ? room.world
+      : projectWorldForViewer(room.world, ctx.nationId);
+
     const save = serializeWorldSave({
-      world: room.world,
-      mode: "multiplayer-room",
+      world: exportedWorld,
+      mode: isHost ? "multiplayer-room" : "single",
       focusNationId: ctx.nationId,
-      label: `PHÒNG ${room.roomCode} - Năm ${room.world.calendar.year}, Quý ${room.world.calendar.quarter}`,
+      label: isHost
+        ? `PHÒNG ${room.roomCode} - Năm ${room.world.calendar.year}, Quý ${room.world.calendar.quarter}`
+        : `BẢN LƯU CÁ NHÂN (${room.roomCode}) - Năm ${room.world.calendar.year}, Quý ${room.world.calendar.quarter}`,
     });
     const filename = `phong-${room.roomCode.toLowerCase()}-nam-${room.world.calendar.year}-quy-${room.world.calendar.quarter}.json`;
     this.sendTo(ws, {
@@ -868,10 +909,10 @@ export class RoomManager {
     const room = this.rooms.get(ctx.roomCode);
     if (!room || room.hostNationId !== ctx.nationId) return;
 
-    room.world.calendar.endlessMode = true;
-    room.world.calendar.isFinished = false;
+    room.world = unlockEndlessWorld(room.world);
     room.status = "playing";
     this.armTurnTimer(room);
+    this.emitBotProposalsForTurn(room);
     this.saveRoomSnapshot(room);
     this.broadcastRoomState(room);
   }

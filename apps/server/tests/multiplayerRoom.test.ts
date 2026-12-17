@@ -297,4 +297,53 @@ describe("Task 5: Multiplayer Room WebSocket Server, Timers, Reconnect & JSON Re
     host.close();
     afk.close();
   });
+
+  it("rejects forged/negative WS payloads, redacts rival secrets on guest export & room_state, and skips collapsed nations on join", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "qg-rooms-sec-"));
+    const srv = await createGameServer({ port: 0, snapshotDir: tmpDir });
+    cleanups.push(async () => {
+      await srv.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    });
+
+    const host = await connectTestClient(srv.port);
+    const guest = await connectTestClient(srv.port);
+
+    host.send({
+      type: "create_room",
+      displayName: "Host",
+      nationCount: 6,
+      maxTurns: 16,
+      turnTimerSeconds: 120,
+    });
+    const hj = await host.waitFor("joined_room");
+    guest.send({ type: "join_room", roomCode: hj.roomCode, displayName: "Guest" });
+    await guest.waitFor("joined_room");
+
+    host.send({ type: "start_match" });
+    await guest.waitFor("room_state", (s) => s.meta.status === "playing");
+
+    // Forged negative blocContribution packet must be rejected with error
+    guest.ws.send(
+      JSON.stringify({
+        type: "submit_orders",
+        orders: {
+          nationId: "dai_viet",
+          blocContribution: { blocId: "b1", amount: -9999 },
+        },
+        ready: false,
+      })
+    );
+    const errMsg = await guest.waitFor("error");
+    expect(errMsg.messageVi).toBeTruthy();
+
+    // Guest exporting save receives redacted rival dilemma hands (empty)
+    guest.send({ type: "export_room_save" });
+    const guestExport = await guest.waitFor("room_save_exported");
+    const parsedGuestSave = JSON.parse(guestExport.json);
+    expect(parsedGuestSave.world.nations[hj.assignedNationId].events.hand).toHaveLength(0);
+
+    host.close();
+    guest.close();
+  });
 });

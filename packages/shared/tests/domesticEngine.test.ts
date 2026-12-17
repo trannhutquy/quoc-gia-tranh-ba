@@ -107,4 +107,49 @@ describe("Task 2: Domestic Economy, Commodities, Elections & Collapse", () => {
     expect(next.nations[id].macro.nationalScore).toBeLessThanOrEqual(1000);
     expect(next.nations[id].goalAchieved).toBe(true);
   });
+
+  it("preserves dilemma event gdpGrowthDelta through resolveWorldTurn, applies pol_cyber_counterintel, and supports 16-turn greatReformer", async () => {
+    const { resolveWorldTurn } = await import("../src/index.js");
+    const world = createInitialWorld({ seed: 25, nationCount: 6, maxTurns: 16 });
+    const id = Object.keys(world.nations)[0];
+
+    // Inject ev_coal_phaseout_ultimatum (-0.2% vs +0.4% gdpGrowthDelta)
+    world.nations[id].events.hand = [
+      {
+        eventId: "ev_coal_phaseout_ultimatum",
+        title: "Test Coal",
+        category: "economy",
+        description: "Test",
+        options: [
+          { id: "commit_green", label: "Green", hintVi: "-0.2%" },
+          { id: "keep_coal_security", label: "Coal", hintVi: "+0.4%" },
+        ],
+      },
+    ];
+    world.nations[id].policies.enacted = ["pol_cyber_counterintel"];
+    const ciBefore = world.nations[id].security.counterIntel;
+
+    const resGreen = resolveWorldTurn(structuredClone(world), {
+      [id]: { nationId: id, eventChoices: { ev_coal_phaseout_ultimatum: "commit_green" } },
+    });
+    const resCoal = resolveWorldTurn(structuredClone(world), {
+      [id]: { nationId: id, eventChoices: { ev_coal_phaseout_ultimatum: "keep_coal_security" } },
+    });
+
+    expect(resCoal.nations[id].macro.gdpGrowth).toBeGreaterThan(
+      resGreen.nations[id].macro.gdpGrowth
+    );
+    expect(resCoal.nations[id].security.counterIntel).toBeGreaterThan(ciBefore);
+
+    // 16-turn fast match greatReformer feasible at +35% GDP
+    const fastWorld = createInitialWorld({ seed: 26, nationCount: 6, maxTurns: 16 });
+    const fn = fastWorld.nations[id];
+    fn.setup.victoryGoal = "greatReformer";
+    fn.core.ruleOfLaw = 78;
+    fn.macro.approval = 68;
+    fn.macro.gdp = fn.history[0].gdp * 1.38;
+    fn.macro.corruption = 16;
+    const scoredFast = resolvePoliticsAndScoring(fastWorld, mulberry32(26));
+    expect(scoredFast.nations[id].goalAchieved).toBe(true);
+  });
 });

@@ -76,5 +76,22 @@ describe("Task 4: BotController AI Archetypes & Full Match Stability", () => {
     });
     expect(fair.accepted).toBe(true);
     expect(ripoff.accepted).toBe(false);
+
+    // Bot already has huge energy surplus -> must reject player dumping 35 units of energy onto it even at 0.85x basePrice!
+    const dumpSurplus = evaluateProposalForBot(world, botId, {
+      id: "prop_dump",
+      type: "tradeDeal",
+      fromNationId: playerId,
+      toNationId: botId,
+      deal: {
+        exporterId: playerId,
+        importerId: botId,
+        commodity: "energy",
+        quantityPerTurn: 35,
+        unitPrice: 1.7,
+        durationTurns: 8,
+      },
+    });
+    expect(dumpSurplus.accepted).toBe(false);
   });
 });

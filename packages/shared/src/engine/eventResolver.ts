@@ -8,12 +8,20 @@ function clamp(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v));
 }
 
+export interface EventMacroModifiers {
+  gdpGrowthDelta: number;
+  inflationDelta: number;
+}
+
 export function resolveEventChoicesForNation(
   nation: NationState,
   eventChoices: Record<string, string> | undefined,
   currentTurn: number
-): NationState {
-  if (nation.collapsed || nation.events.hand.length === 0) return nation;
+): { nation: NationState; modifiers: EventMacroModifiers } {
+  const modifiers: EventMacroModifiers = { gdpGrowthDelta: 0, inflationDelta: 0 };
+  if (nation.collapsed || nation.events.hand.length === 0) {
+    return { nation, modifiers };
+  }
   const next = structuredClone(nation);
 
   for (const card of next.events.hand) {
@@ -38,11 +46,17 @@ export function resolveEventChoicesForNation(
       );
     }
     if (eff.gdpGrowthDelta) {
+      modifiers.gdpGrowthDelta = Number(
+        (modifiers.gdpGrowthDelta + eff.gdpGrowthDelta).toFixed(2)
+      );
       next.macro.gdpGrowth = Number(
         (next.macro.gdpGrowth + eff.gdpGrowthDelta).toFixed(2)
       );
     }
     if (eff.inflationDelta) {
+      modifiers.inflationDelta = Number(
+        (modifiers.inflationDelta + eff.inflationDelta).toFixed(2)
+      );
       next.macro.inflation = clamp(
         Number((next.macro.inflation + eff.inflationDelta).toFixed(2)),
         0.1,
@@ -110,7 +124,7 @@ export function resolveEventChoicesForNation(
   }
 
   next.events.hand = [];
-  return next;
+  return { nation: next, modifiers };
 }
 
 export function refreshNextTurnEvents(world: WorldState, rng: RngHandle): WorldState {

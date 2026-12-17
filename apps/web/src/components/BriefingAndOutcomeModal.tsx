@@ -12,6 +12,8 @@ const COLLAPSE_REASON_VI: Record<string, string> = {
 
 export function BriefingAndOutcomeModal() {
   const world = useGameStore((s) => s.world);
+  const mode = useGameStore((s) => s.mode);
+  const isOnlineHost = useGameStore((s) => s.isOnlineHost);
   const myNationId = useGameStore((s) => s.myNationId);
   const showBriefingModal = useGameStore((s) => s.showBriefingModal);
   const draftOrders = useGameStore((s) => s.draftOrders);
@@ -109,7 +111,7 @@ export function BriefingAndOutcomeModal() {
               <Download className="w-4 h-4" />
               Xuất File Lưu Kỷ Niệm (.JSON)
             </button>
-            {!me.collapsed && (
+            {!me.collapsed && (!mode.startsWith("online") || isOnlineHost) && (
               <button
                 onClick={enableEndlessMode}
                 className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center gap-2"

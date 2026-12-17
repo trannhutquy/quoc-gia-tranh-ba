@@ -306,10 +306,16 @@ export function evaluateProposalForBot(
         .filter((d) => !d.frozenByEmbargo && d.importerId === botNationId && d.commodity === commodity)
         .reduce((acc, d) => acc + d.quantityPerTurn, 0);
       const remainingNeed = -(bal[commodity].net + committedIn);
-      if (remainingNeed <= -4 && unitPrice > basePrice * 0.9) {
+      if (remainingNeed <= 0) {
         return {
           accepted: false,
-          reasonVi: `${bot.setup.name} hiện đã tự chủ đủ nguồn cung mặt hàng này.`,
+          reasonVi: `${bot.setup.name} hiện đã tự chủ đủ nguồn cung mặt hàng này, không có nhu cầu nhập thêm.`,
+        };
+      }
+      if (quantityPerTurn > Math.ceil(remainingNeed + 4)) {
+        return {
+          accepted: false,
+          reasonVi: `${bot.setup.name} chỉ cần nhập tối đa khoảng ${Math.ceil(remainingNeed + 4)} đơn vị/quý.`,
         };
       }
       return {

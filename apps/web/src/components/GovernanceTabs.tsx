@@ -632,9 +632,14 @@ export function GovernanceTabs() {
                     rel?.tariffs[myNationId] ??
                     0.05;
                   const isEmbargoing =
-                    (draftOrders.embargoTargets ?? []).includes(partner.id) ||
-                    Boolean(rel?.embargoedBy.includes(myNationId));
+                    ((draftOrders.embargoTargets ?? []).includes(partner.id) ||
+                      Boolean(rel?.embargoedBy.includes(myNationId))) &&
+                    !(draftOrders.revokeEmbargoTargets ?? []).includes(partner.id);
                   const canCoerce = (rel?.tension ?? 0) >= 45;
+                  const queuedCamp =
+                    draftOrders.militaryCampaign?.targetNationId === partner.id
+                      ? draftOrders.militaryCampaign.type
+                      : null;
 
                   return (
                     <div className="pt-3 border-t border-slate-800 space-y-2.5">
@@ -671,17 +676,24 @@ export function GovernanceTabs() {
                                 embargoTargets: (
                                   draftOrders.embargoTargets ?? []
                                 ).filter((id) => id !== partner.id),
-                                revokeEmbargoTargets: [
-                                  ...(draftOrders.revokeEmbargoTargets ?? []),
-                                  partner.id,
-                                ],
+                                revokeEmbargoTargets: Array.from(
+                                  new Set([
+                                    ...(draftOrders.revokeEmbargoTargets ?? []),
+                                    partner.id,
+                                  ])
+                                ),
                               });
                             } else {
                               updateDraftOrders({
-                                embargoTargets: [
-                                  ...(draftOrders.embargoTargets ?? []),
-                                  partner.id,
-                                ],
+                                embargoTargets: Array.from(
+                                  new Set([
+                                    ...(draftOrders.embargoTargets ?? []),
+                                    partner.id,
+                                  ])
+                                ),
+                                revokeEmbargoTargets: (
+                                  draftOrders.revokeEmbargoTargets ?? []
+                                ).filter((id) => id !== partner.id),
                               });
                             }
                           }}
@@ -699,17 +711,26 @@ export function GovernanceTabs() {
                           disabled={!canCoerce}
                           onClick={() =>
                             updateDraftOrders({
-                              militaryCampaign: {
-                                targetNationId: partner.id,
-                                type: "borderCampaign",
-                              },
+                              militaryCampaign:
+                                queuedCamp === "borderCampaign"
+                                  ? undefined
+                                  : {
+                                      targetNationId: partner.id,
+                                      type: "borderCampaign",
+                                    },
                             })
                           }
-                          className="px-3 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900/80 disabled:opacity-35 border border-red-500/50 text-red-200 font-bold flex items-center gap-1"
+                          className={`px-3 py-1.5 rounded-lg disabled:opacity-35 border text-red-200 font-bold flex items-center gap-1 ${
+                            queuedCamp === "borderCampaign"
+                              ? "bg-red-600 border-amber-300"
+                              : "bg-red-950/80 hover:bg-red-900/80 border-red-500/50"
+                          }`}
                           title="Yêu cầu Căng thẳng ≥ 45 & 10 Vốn Chính trị"
                         >
                           <Swords className="w-3.5 h-3.5" />
-                          Chiến Dịch Biên Giới (Căng thẳng ≥ 45)
+                          {queuedCamp === "borderCampaign"
+                            ? "Đã Lên Lệnh Biên Giới ✓"
+                            : "Chiến Dịch Biên Giới (Căng thẳng ≥ 45)"}
                         </button>
 
                         <button
@@ -717,15 +738,24 @@ export function GovernanceTabs() {
                           disabled={!canCoerce}
                           onClick={() =>
                             updateDraftOrders({
-                              militaryCampaign: {
-                                targetNationId: partner.id,
-                                type: "navalBlockade",
-                              },
+                              militaryCampaign:
+                                queuedCamp === "navalBlockade"
+                                  ? undefined
+                                  : {
+                                      targetNationId: partner.id,
+                                      type: "navalBlockade",
+                                    },
                             })
                           }
-                          className="px-3 py-1.5 rounded-lg bg-sky-950/80 hover:bg-sky-900/80 disabled:opacity-35 border border-sky-500/50 text-sky-200 font-bold"
+                          className={`px-3 py-1.5 rounded-lg disabled:opacity-35 border text-sky-200 font-bold ${
+                            queuedCamp === "navalBlockade"
+                              ? "bg-sky-600 border-amber-300"
+                              : "bg-sky-950/80 hover:bg-sky-900/80 border-sky-500/50"
+                          }`}
                         >
-                          Phong Tỏa Hàng Hải
+                          {queuedCamp === "navalBlockade"
+                            ? "Đã Lên Lệnh Phong Tỏa ✓"
+                            : "Phong Tỏa Hàng Hải"}
                         </button>
                       </div>
                     </div>
@@ -806,9 +836,25 @@ export function GovernanceTabs() {
                         .map((m) => world.nations[m]?.setup.name ?? m)
                         .join(", ")}
                     </div>
-                    {isMember && partner && (
+                    {isMember && (
                       <div className="flex flex-wrap gap-2 pt-1">
-                        {!bl.memberIds.includes(partner.id) ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDraftOrders({
+                              blocContribution:
+                                draftOrders.blocContribution?.blocId === bl.id
+                                  ? undefined
+                                  : { blocId: bl.id, amount: 10 },
+                            })
+                          }
+                          className="px-2.5 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 font-semibold"
+                        >
+                          {draftOrders.blocContribution?.blocId === bl.id
+                            ? "Đã Góp 10 Tỷ ✓"
+                            : "+ Góp 10 Tỷ Vào Quỹ Khối"}
+                        </button>
+                        {partner && !bl.memberIds.includes(partner.id) ? (
                           <>
                             <button
                               onClick={() =>
@@ -838,6 +884,7 @@ export function GovernanceTabs() {
                             </button>
                           </>
                         ) : (
+                          partner &&
                           bl.founderId === myNationId &&
                           bl.treasury >= 15 && (
                             <button

@@ -141,7 +141,13 @@ export function resolveBlocsAndTrade(
     if (ord.blocContribution) {
       const bl = next.blocs.find((b) => b.id === ord.blocContribution?.blocId);
       const amt = ord.blocContribution.amount;
-      if (bl && bl.memberIds.includes(nationId) && nation.resources.treasury >= amt) {
+      if (
+        bl &&
+        Number.isFinite(amt) &&
+        amt > 0 &&
+        bl.memberIds.includes(nationId) &&
+        nation.resources.treasury >= amt
+      ) {
         nation.resources.treasury = Number((nation.resources.treasury - amt).toFixed(2));
         bl.treasury = Number((bl.treasury + amt).toFixed(2));
       }
@@ -153,6 +159,8 @@ export function resolveBlocsAndTrade(
       const amt = ord.blocAidGrant.amount;
       if (
         bl &&
+        Number.isFinite(amt) &&
+        amt > 0 &&
         bl.founderId === nationId &&
         recipient &&
         bl.memberIds.includes(recipient.id) &&
@@ -192,6 +200,15 @@ export function resolveBlocsAndTrade(
       }
     }
 
+    if (ord.revokeEmbargoTargets) {
+      for (const targetId of ord.revokeEmbargoTargets) {
+        const rel = next.relations[makeRelationKey(nationId, targetId)];
+        if (rel) {
+          rel.embargoedBy = rel.embargoedBy.filter((id) => id !== nationId);
+        }
+      }
+    }
+
     if (ord.embargoTargets) {
       for (const targetId of ord.embargoTargets) {
         if (targetId === nationId || !next.nations[targetId]) continue;
@@ -200,15 +217,6 @@ export function resolveBlocsAndTrade(
           rel.embargoedBy.push(nationId);
           rel.relation = clamp(rel.relation - 16, -100, 100);
           rel.tension = clamp(rel.tension + 12, 0, 100);
-        }
-      }
-    }
-
-    if (ord.revokeEmbargoTargets) {
-      for (const targetId of ord.revokeEmbargoTargets) {
-        const rel = next.relations[makeRelationKey(nationId, targetId)];
-        if (rel) {
-          rel.embargoedBy = rel.embargoedBy.filter((id) => id !== nationId);
         }
       }
     }
@@ -321,7 +329,10 @@ export function resolveBlocsAndTrade(
             : 1.0;
 
         const delivered = Number(
-          (deal.quantityPerTurn * prorateRatio * blockadeFactor).toFixed(2)
+          Math.min(
+            availableSupply[exporterId][cid],
+            deal.quantityPerTurn * prorateRatio * blockadeFactor
+          ).toFixed(2)
         );
         if (delivered <= 0) continue;
 
@@ -342,9 +353,11 @@ export function resolveBlocsAndTrade(
           : rel?.tariffs[deal.importerId] ?? 0.05;
         const blocValueMult = inSameTradeBloc ? 1.15 : 1.0;
 
-        tradeSummaries[deal.exporterId].exportRevenue += baseVal * blocValueMult;
-        tradeSummaries[deal.importerId].importCost += baseVal * (1 + tariffRate);
-        tradeSummaries[deal.importerId].tariffRevenue += baseVal * tariffRate * 0.5;
+        // Tariffs tax foreign exporter proceeds while yielding customs revenue to importer
+        tradeSummaries[deal.exporterId].exportRevenue +=
+          baseVal * blocValueMult * (1 - tariffRate * 0.6);
+        tradeSummaries[deal.importerId].importCost += baseVal * (1 + tariffRate * 0.25);
+        tradeSummaries[deal.importerId].tariffRevenue += baseVal * tariffRate * 0.75;
 
         if (rel) {
           rel.relation = clamp(rel.relation + 1.5, -100, 100);

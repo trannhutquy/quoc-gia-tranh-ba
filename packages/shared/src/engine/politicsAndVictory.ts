@@ -15,10 +15,11 @@ function checkVictoryGoalForNation(nation: NationState, world: WorldState): bool
 
   if (goal === "greatReformer") {
     const initialGdp = nation.history[0]?.gdp ?? nation.macro.gdp;
+    const targetMult = world.calendar.maxTurns <= 16 ? 1.35 : 1.6;
     return (
       nation.core.ruleOfLaw >= 75 &&
       nation.macro.approval >= 65 &&
-      nation.macro.gdp >= initialGdp * 1.6 &&
+      nation.macro.gdp >= initialGdp * targetMult &&
       nation.macro.corruption <= 20 &&
       !nation.security.emergencyActive
     );
@@ -98,6 +99,7 @@ export function resolvePoliticsAndScoring(world: WorldState, rng: RngHandle): Wo
     let polStabDelta = 0;
     let polDipDelta = 0;
     let polCombatDelta = 0;
+    let polCounterIntelDelta = 0;
     let polMediaTrustDelta = 0;
     const polFactionDeltas: Partial<Record<FactionId, number>> = {};
 
@@ -110,6 +112,7 @@ export function resolvePoliticsAndScoring(world: WorldState, rng: RngHandle): Wo
       polStabDelta += def.effects.stabilityDelta ?? 0;
       polDipDelta += def.effects.diplomacyDelta ?? 0;
       polCombatDelta += def.effects.combatPowerDelta ?? 0;
+      polCounterIntelDelta += def.effects.counterIntelDelta ?? 0;
       polMediaTrustDelta += def.effects.mediaTrustDelta ?? 0;
       if (def.effects.factionApprovalDelta) {
         for (const [fKey, fVal] of Object.entries(def.effects.factionApprovalDelta)) {
@@ -182,6 +185,11 @@ export function resolvePoliticsAndScoring(world: WorldState, rng: RngHandle): Wo
     n.media.trust = clamp(
       Number((n.media.trust + polMediaTrustDelta * 0.4).toFixed(2)),
       5,
+      100
+    );
+    n.security.counterIntel = clamp(
+      Number((n.security.counterIntel + polCounterIntelDelta * 0.4).toFixed(2)),
+      0,
       100
     );
 

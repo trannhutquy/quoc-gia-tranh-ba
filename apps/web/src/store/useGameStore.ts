@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import {
   applyAcceptedProposal,
+  canApplyProposal,
   ChatMessage,
   createInitialWorld,
   DiplomaticProposal,
@@ -9,11 +10,12 @@ import {
   generateBotTurnOrders,
   NationSetup,
   NationTurnOrders,
+  NewDiplomaticProposal,
   PublicRoomMeta,
   resolveWorldTurn,
   serializeWorldSave,
   ServerMessage,
-  WorldSaveFile,
+  unlockEndlessWorld,
   WorldState,
 } from "@quoc-gia/shared";
 import { isAudioMuted, playSfx, setAudioMuted } from "../audio/soundEffects.js";
@@ -94,9 +96,10 @@ export interface GameStoreState {
   updateDraftOrders: (patch: Partial<NationTurnOrders>) => void;
   chooseDilemmaOption: (eventId: string, optionId: string) => void;
   endOfflineTurn: () => Promise<void>;
-  sendDiplomaticProposal: (proposal: Omit<DiplomaticProposal, "id">) => void;
+  sendDiplomaticProposal: (proposal: NewDiplomaticProposal) => void;
   respondToProposal: (proposalId: string, accepted: boolean) => void;
   enableEndlessMode: () => void;
+  getSavedOnlineSession: () => { roomCode: string; reconnectToken: string } | null;
 
   // Dual-Save Actions
   saveManualSlot: (slotId: string, customLabel?: string) => Promise<void>;
@@ -163,7 +166,11 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           const mySeat = msg.meta.seats.find((s) => s.nationId === myId);
           const nextMode: AppMode =
             msg.meta.status === "lobby" ? "online-lobby" : "online-playing";
-          const turnAdvanced = newTurn !== prevTurn && nextMode === "online-playing";
+          const justEnteredPlaying =
+            get().mode !== "online-playing" && nextMode === "online-playing";
+          const turnAdvanced =
+            (newTurn !== prevTurn && nextMode === "online-playing") ||
+            justEnteredPlaying;
           if (turnAdvanced) {
             playSfx("turn");
           }
@@ -209,7 +216,18 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         if (get().mode === "online-lobby" || get().mode === "online-playing") {
           set({
             errorBannerVi:
-              "Mất kết nối tới máy chủ Phòng Online. Bạn có thể nhập lại Mã phòng để tự động nhận lại quốc gia.",
+              "Mất kết nối tới máy chủ Phòng Online. Bạn có thể bấm Kết nối lại bằng Mã phòng.",
+          });
+        }
+      },
+      () => {
+        const saved = get().getSavedOnlineSession();
+        if (saved && activeWs) {
+          activeWs.send({
+            type: "join_room",
+            roomCode: saved.roomCode,
+            displayName: "Nguyên Thủ",
+            reconnectToken: saved.reconnectToken,
           });
         }
       }
@@ -447,10 +465,21 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       playSfx(accepted ? "stamp" : "paper");
 
       if (accepted) {
-        set({
-          world: applyAcceptedProposal(world, prop),
-          toastMessageVi: "Đã ký kết thỏa thuận ngoại giao thành công!",
-        });
+        const check = canApplyProposal(world, prop);
+        if (check.ok) {
+          set({
+            world: applyAcceptedProposal(world, prop),
+            toastMessageVi: "Đã ký kết thỏa thuận ngoại giao thành công!",
+          });
+        } else {
+          set({
+            world: {
+              ...world,
+              pendingProposals: world.pendingProposals.filter((p) => p.id !== proposalId),
+            },
+            errorBannerVi: check.reasonVi ?? "Không đủ điều kiện để ký kết thỏa thuận.",
+          });
+        }
       } else {
         set({
           world: {
@@ -470,17 +499,24 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         return;
       }
       set({
-        world: {
-          ...world,
-          calendar: {
-            ...world.calendar,
-            endlessMode: true,
-            isFinished: false,
-          },
-        },
+        world: unlockEndlessWorld(world),
         showBriefingModal: false,
         toastMessageVi: "Đã mở khóa Chế độ Vô tận (Endless Mode)!",
       });
+    },
+
+    getSavedOnlineSession: () => {
+      try {
+        const raw = localStorage.getItem(RECONNECT_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as { roomCode?: string; reconnectToken?: string };
+        if (parsed.roomCode && parsed.reconnectToken) {
+          return { roomCode: parsed.roomCode, reconnectToken: parsed.reconnectToken };
+        }
+      } catch {
+        // ignore
+      }
+      return null;
     },
 
     saveManualSlot: async (slotId, customLabel) => {

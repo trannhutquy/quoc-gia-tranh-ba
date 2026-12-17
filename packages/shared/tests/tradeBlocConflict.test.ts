@@ -120,4 +120,44 @@ describe("Task 3: Blocs, Bilateral Trade, Embargoes, Conflicts & Simultaneous Pi
     expect(next.concessionPacts.length).toBe(1);
     expect(next.nations[defender].resources.treasury).toBeLessThan(defTreasuryBefore);
   });
+
+  it("reduces foreign exporter revenue when importer raises tariffs and advances turn cleanly when unlocking Endless mode", async () => {
+    const { unlockEndlessWorld } = await import("../src/index.js");
+    const base = createInitialWorld({ seed: 123, nationCount: 6, maxTurns: 16 });
+    const [exporter, importer] = Object.keys(base.nations);
+    base.tradeDeals.push({
+      id: "deal_tariff",
+      exporterId: exporter,
+      importerId: importer,
+      commodity: "food",
+      quantityPerTurn: 10,
+      unitPrice: 2.0,
+      turnsRemaining: 4,
+      frozenByEmbargo: false,
+    });
+
+    const lowTariff = resolveWorldTurn(structuredClone(base), {
+      [importer]: { nationId: importer, tariffUpdates: { [exporter]: 0 } },
+    });
+    const highTariff = resolveWorldTurn(structuredClone(base), {
+      [importer]: { nationId: importer, tariffUpdates: { [exporter]: 0.3 } },
+    });
+
+    expect(highTariff.nations[exporter].resources.treasury).toBeLessThan(
+      lowTariff.nations[exporter].resources.treasury
+    );
+
+    // Endless mode unlock from finished Turn 16 advances to Turn 17 instead of repeating Turn 16
+    base.calendar.turn = 16;
+    base.calendar.year = 4;
+    base.calendar.quarter = 4;
+    const finished = resolveWorldTurn(structuredClone(base), {});
+    expect(finished.calendar.isFinished).toBe(true);
+    expect(finished.calendar.turn).toBe(16);
+
+    const resumed = unlockEndlessWorld(finished);
+    expect(resumed.calendar.isFinished).toBe(false);
+    expect(resumed.calendar.endlessMode).toBe(true);
+    expect(resumed.calendar.turn).toBe(17);
+  });
 });

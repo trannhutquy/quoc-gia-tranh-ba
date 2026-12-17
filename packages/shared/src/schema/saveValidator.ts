@@ -67,11 +67,23 @@ function clamp(num: number, min: number, max: number): number {
 function sanitizeClampedRanges(world: WorldState): WorldState {
   const next = structuredClone(world);
   for (const nation of Object.values(next.nations)) {
+    nation.macro.gdp = Math.max(100, Number.isFinite(nation.macro.gdp) ? nation.macro.gdp : 100);
     nation.macro.stability = clamp(nation.macro.stability, 0, 100);
     nation.macro.approval = clamp(nation.macro.approval, 0, 100);
     nation.macro.corruption = clamp(nation.macro.corruption, 0, 100);
     nation.macro.trueUnrest = clamp(nation.macro.trueUnrest, 0, 100);
     nation.macro.nationalScore = clamp(nation.macro.nationalScore, 0, 1000);
+    nation.economy.taxes.corporate = clamp(nation.economy.taxes.corporate, 0.05, 0.5);
+    nation.economy.taxes.income = clamp(nation.economy.taxes.income, 0.05, 0.5);
+    nation.economy.taxes.vat = clamp(nation.economy.taxes.vat, 0.02, 0.25);
+    nation.economy.taxes.property = clamp(nation.economy.taxes.property, 0.01, 0.2);
+    nation.economy.interestRate = clamp(nation.economy.interestRate, 0.01, 0.15);
+    for (const bk of ["finance", "interior", "defense", "justice", "foreign"] as const) {
+      nation.economy.budget[bk] = clamp(nation.economy.budget[bk], 50, 150);
+    }
+    for (const pk of ["rd", "green", "welfare"] as const) {
+      nation.economy.programs[pk] = clamp(nation.economy.programs[pk], 0, 0.06);
+    }
     nation.core.territory = clamp(nation.core.territory, 0, 100);
     nation.core.ruleOfLaw = clamp(nation.core.ruleOfLaw, 0, 100);
     nation.core.diplomacy = clamp(nation.core.diplomacy, 0, 100);
@@ -162,6 +174,34 @@ export function parseAndValidateSaveFile(rawJson: string): SaveValidationResult 
       return {
         ok: false,
         errorVi: `Thỏa ước nhượng bộ "${pact.id}" tham chiếu tới Quốc gia không tồn tại.`,
+      };
+    }
+  }
+
+  const blocIds = new Set(rawSave.world.blocs.map((b) => b.id));
+  for (const prop of rawSave.world.pendingProposals) {
+    if (!nationIds.has(prop.fromNationId) || !nationIds.has(prop.toNationId)) {
+      return {
+        ok: false,
+        errorVi: `Đề nghị ngoại giao "${prop.id}" tham chiếu tới Quốc gia không tồn tại.`,
+      };
+    }
+    if (
+      prop.type === "tradeDeal" &&
+      (!nationIds.has(prop.deal.exporterId) || !nationIds.has(prop.deal.importerId))
+    ) {
+      return {
+        ok: false,
+        errorVi: `Đề nghị thương mại "${prop.id}" chứa bên mua/bán không tồn tại.`,
+      };
+    }
+    if (
+      (prop.type === "blocInvite" || prop.type === "blocAid") &&
+      !blocIds.has(prop.blocId)
+    ) {
+      return {
+        ok: false,
+        errorVi: `Đề nghị liên minh "${prop.id}" tham chiếu tới Khối không tồn tại.`,
       };
     }
   }

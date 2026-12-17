@@ -2,7 +2,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { WebSocketServer } from "ws";
-import { ClientMessage } from "@quoc-gia/shared";
+import { ClientMessageSchema } from "@quoc-gia/shared";
 import { RoomManager } from "./roomManager.js";
 
 const MIME_TYPES: Record<string, string> = {
@@ -46,13 +46,18 @@ export async function createGameServer(options: CreateGameServerOptions): Promis
     }
 
     if (options.staticDir && fs.existsSync(options.staticDir)) {
+      const resolvedRoot = path.resolve(options.staticDir);
       const safeRelative = path
         .normalize(urlPath === "/" ? "index.html" : urlPath)
         .replace(/^(\.\.(\/|\\|$))+/, "")
         .replace(/^[/\\]+/, "");
-      let candidate = path.join(options.staticDir, safeRelative);
-      if (!fs.existsSync(candidate) || fs.statSync(candidate).isDirectory()) {
-        candidate = path.join(options.staticDir, "index.html");
+      let candidate = path.resolve(resolvedRoot, safeRelative);
+      if (
+        !candidate.startsWith(resolvedRoot) ||
+        !fs.existsSync(candidate) ||
+        fs.statSync(candidate).isDirectory()
+      ) {
+        candidate = path.join(resolvedRoot, "index.html");
       }
       if (fs.existsSync(candidate)) {
         const ext = path.extname(candidate).toLowerCase();
@@ -73,8 +78,18 @@ export async function createGameServer(options: CreateGameServerOptions): Promis
   wss.on("connection", (ws) => {
     ws.on("message", (raw) => {
       try {
-        const parsed = JSON.parse(raw.toString()) as ClientMessage;
-        roomManager.handleMessage(ws, parsed);
+        const jsonObj = JSON.parse(raw.toString());
+        const validated = ClientMessageSchema.safeParse(jsonObj);
+        if (!validated.success) {
+          ws.send(
+            JSON.stringify({
+              type: "error",
+              messageVi: "Dữ liệu lệnh gửi lên không hợp lệ.",
+            })
+          );
+          return;
+        }
+        roomManager.handleMessage(ws, validated.data);
       } catch {
         ws.send(
           JSON.stringify({

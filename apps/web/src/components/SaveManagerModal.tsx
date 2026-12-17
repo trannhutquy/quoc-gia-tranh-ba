@@ -24,6 +24,8 @@ export function SaveManagerModal() {
   const showSaveModal = useGameStore((s) => s.showSaveModal);
   const world = useGameStore((s) => s.world);
   const mode = useGameStore((s) => s.mode);
+  const errorBannerVi = useGameStore((s) => s.errorBannerVi);
+  const clearBanners = useGameStore((s) => s.clearBanners);
   const setShowSaveModal = useGameStore((s) => s.setShowSaveModal);
   const saveManualSlot = useGameStore((s) => s.saveManualSlot);
   const loadIndexedDbSlot = useGameStore((s) => s.loadIndexedDbSlot);
@@ -66,6 +68,7 @@ export function SaveManagerModal() {
       importJsonSaveToOffline(content);
     };
     reader.readAsText(file);
+    e.target.value = "";
   };
 
   return (
@@ -110,6 +113,15 @@ export function SaveManagerModal() {
         </div>
 
         <div className="p-5 overflow-y-auto space-y-4 flex-1 text-sm">
+          {errorBannerVi && (
+            <div
+              data-testid="save-modal-error"
+              onClick={clearBanners}
+              className="p-3 rounded-xl bg-red-950/90 border border-red-500/60 text-red-200 text-xs font-semibold cursor-pointer"
+            >
+              {errorBannerVi}
+            </div>
+          )}
           {tab === "local" ? (
             <div className="space-y-3">
               <div className="p-3.5 rounded-xl bg-slate-950 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3">

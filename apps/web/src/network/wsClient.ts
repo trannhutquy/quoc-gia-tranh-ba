@@ -29,17 +29,26 @@ export function resolveDefaultWsUrl(customUrl?: string): string {
 export class GameWsClient {
   private ws: WebSocket | null = null;
   private pendingQueue: ClientMessage[] = [];
+  private closedManually = false;
+  private reconnectAttempts = 0;
 
   constructor(
     private readonly url: string,
     private readonly onServerMessage: (msg: ServerMessage) => void,
-    private readonly onDisconnect: () => void
+    private readonly onDisconnect: () => void,
+    private readonly onReconnected?: () => void
   ) {}
 
   public connect(): void {
     if (typeof WebSocket === "undefined") return;
+    this.closedManually = false;
     this.ws = new WebSocket(this.url);
     this.ws.onopen = () => {
+      const wasReconnect = this.reconnectAttempts > 0;
+      this.reconnectAttempts = 0;
+      if (wasReconnect && this.onReconnected) {
+        this.onReconnected();
+      }
       while (this.pendingQueue.length > 0) {
         const next = this.pendingQueue.shift();
         if (next && this.ws?.readyState === WebSocket.OPEN) {
@@ -56,10 +65,17 @@ export class GameWsClient {
       }
     };
     this.ws.onclose = () => {
+      if (!this.closedManually && this.reconnectAttempts < 3) {
+        this.reconnectAttempts += 1;
+        setTimeout(() => {
+          if (!this.closedManually) this.connect();
+        }, 800 * this.reconnectAttempts);
+        return;
+      }
       this.onDisconnect();
     };
     this.ws.onerror = () => {
-      this.onDisconnect();
+      // onclose handles retry / disconnect notification
     };
   }
 
@@ -72,6 +88,7 @@ export class GameWsClient {
   }
 
   public close(): void {
+    this.closedManually = true;
     this.pendingQueue = [];
     if (this.ws) {
       this.ws.onclose = null;

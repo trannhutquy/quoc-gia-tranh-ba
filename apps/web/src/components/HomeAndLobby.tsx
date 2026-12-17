@@ -86,6 +86,7 @@ export function HomeAndLobby() {
   const createOnlineRoom = useGameStore((s) => s.createOnlineRoom);
   const joinOnlineRoom = useGameStore((s) => s.joinOnlineRoom);
   const restoreOnlineRoomFromJson = useGameStore((s) => s.restoreOnlineRoomFromJson);
+  const getSavedOnlineSession = useGameStore((s) => s.getSavedOnlineSession);
   const selectOnlineSeat = useGameStore((s) => s.selectOnlineSeat);
   const customizeOnlineNation = useGameStore((s) => s.customizeOnlineNation);
   const startOnlineMatch = useGameStore((s) => s.startOnlineMatch);
@@ -137,10 +138,10 @@ export function HomeAndLobby() {
       restoreOnlineRoomFromJson({
         displayName,
         rawSaveJson: content,
-        turnTimerSeconds,
       });
     };
     reader.readAsText(file);
+    e.target.value = "";
   };
 
   if (mode === "online-lobby" && world && onlineRoomMeta) {
@@ -739,6 +740,26 @@ export function HomeAndLobby() {
                 >
                   Vào Phòng Ngay
                 </button>
+
+                {(() => {
+                  const savedSess = getSavedOnlineSession();
+                  if (!savedSess) return null;
+                  return (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        joinOnlineRoom({
+                          roomCode: savedSess.roomCode,
+                          displayName,
+                          reconnectToken: savedSess.reconnectToken,
+                        })
+                      }
+                      className="w-full py-2.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 font-bold text-xs"
+                    >
+                      Kết nối lại Phòng vừa chơi ({savedSess.roomCode})
+                    </button>
+                  );
+                })()}
 
                 <div className="pt-3 border-t border-slate-800">
                   <button

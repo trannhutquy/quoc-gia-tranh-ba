@@ -2,9 +2,62 @@ import { mulberry32 } from "../rng.js";
 import { DiplomaticProposal, NationTurnOrders, WorldState } from "../schema/types.js";
 import { applyDomesticOrders, resolveDomesticEconomy } from "./commoditiesAndEconomy.js";
 import { resolveEspionage, resolveMilitaryCampaigns } from "./conflictAndEspionage.js";
-import { refreshNextTurnEvents, resolveEventChoicesForNation } from "./eventResolver.js";
+import {
+  EventMacroModifiers,
+  refreshNextTurnEvents,
+  resolveEventChoicesForNation,
+} from "./eventResolver.js";
 import { resolvePoliticsAndScoring } from "./politicsAndVictory.js";
 import { canNationJoinBlocType, resolveBlocsAndTrade } from "./tradeAndBlocs.js";
+
+export function canApplyProposal(
+  world: WorldState,
+  proposal: DiplomaticProposal
+): { ok: boolean; reasonVi?: string } {
+  if (proposal.type === "tradeDeal") {
+    const { exporterId, importerId } = proposal.deal;
+    if (!world.nations[exporterId] || !world.nations[importerId]) {
+      return { ok: false, reasonVi: "Quốc gia tham gia hợp đồng không tồn tại." };
+    }
+    return { ok: true };
+  }
+  if (proposal.type === "blocInvite") {
+    const bloc = world.blocs.find((b) => b.id === proposal.blocId);
+    if (!bloc) return { ok: false, reasonVi: "Khối liên minh không còn tồn tại." };
+    if (bloc.memberIds.includes(proposal.toNationId)) {
+      return { ok: false, reasonVi: "Quốc gia đã là thành viên của khối." };
+    }
+    if (!canNationJoinBlocType(world, proposal.toNationId, bloc.type)) {
+      return {
+        ok: false,
+        reasonVi: "Không thể gia nhập do đã tham gia một khối liên minh cùng tính chất.",
+      };
+    }
+    return { ok: true };
+  }
+  const bloc = world.blocs.find((b) => b.id === proposal.blocId);
+  if (!bloc || bloc.treasury < proposal.amount) {
+    return { ok: false, reasonVi: "Quỹ liên minh không đủ ngân sách giải ngân." };
+  }
+  return { ok: true };
+}
+
+export function unlockEndlessWorld(world: WorldState): WorldState {
+  let next = structuredClone(world);
+  const wasFinished = next.calendar.isFinished;
+  next.calendar.endlessMode = true;
+  next.calendar.isFinished = false;
+  if (wasFinished) {
+    const nextTurn = next.calendar.turn + 1;
+    next.calendar.turn = nextTurn;
+    next.calendar.quarter = ((nextTurn - 1) % 4) + 1;
+    next.calendar.year = Math.floor((nextTurn - 1) / 4) + 1;
+    const rng = mulberry32(next.rngState);
+    next = refreshNextTurnEvents(next, rng);
+    next.rngState = rng.getState();
+  }
+  return next;
+}
 
 export function applyAcceptedProposal(
   world: WorldState,
@@ -82,13 +135,16 @@ export function resolveWorldTurn(
   const sortedIds = Object.keys(current.nations).sort();
 
   // Step 0: Resolve dilemma cards (defaulting missing choices to option 0) & apply domestic levers
+  const eventModifiersByNation: Record<string, EventMacroModifiers> = {};
   for (const id of sortedIds) {
     const ord = ordersByNation[id];
-    current.nations[id] = resolveEventChoicesForNation(
+    const evRes = resolveEventChoicesForNation(
       current.nations[id],
       ord?.eventChoices,
       turn
     );
+    current.nations[id] = evRes.nation;
+    eventModifiersByNation[id] = evRes.modifiers;
     current.nations[id] = applyDomesticOrders(current.nations[id], ord, rng, turn);
   }
 
@@ -117,7 +173,8 @@ export function resolveWorldTurn(
     current.nations[id] = resolveDomesticEconomy(
       current.nations[id],
       tradeSummaries[id],
-      rng
+      rng,
+      eventModifiersByNation[id]
     );
   }
 

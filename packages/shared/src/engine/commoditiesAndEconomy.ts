@@ -299,7 +299,8 @@ function deriveCreditRating(debtToGdp: number, stability: number): CreditRating 
 export function resolveDomesticEconomy(
   nation: NationState,
   tradeSummary: NationTradeSummary,
-  rng: RngHandle
+  rng: RngHandle,
+  eventModifiers?: { gdpGrowthDelta?: number; inflationDelta?: number }
 ): NationState {
   const next = structuredClone(nation);
   const { taxes, budget, interestRate, programs } = next.economy;
@@ -453,13 +454,14 @@ export function resolveDomesticEconomy(
     programs.rd * 28 +
     programs.green * 12 +
     policyGrowthDelta +
+    (eventModifiers?.gdpGrowthDelta ?? 0) +
     (finMin.competence - 6) * 0.16 +
     tradeSummary.blocFdiBonus * 0.08 -
     taxDrag -
     energyPenalty -
     materialsPenalty;
 
-  next.macro.gdpGrowth = Number(clamp(baseGrowth, -6.5, 11.5).toFixed(2));
+  next.macro.gdpGrowth = Number(clamp(baseGrowth, -6.5, 12.5).toFixed(2));
   next.macro.gdp = Number(
     Math.max(120, next.macro.gdp * (1 + next.macro.gdpGrowth / 400)).toFixed(1)
   );
@@ -469,7 +471,8 @@ export function resolveDomesticEconomy(
     next.macro.gdpGrowth * 0.24 -
     (interestRate - 0.05) * 32 +
     foodInflationSpike +
-    policyInflationDelta;
+    policyInflationDelta +
+    (eventModifiers?.inflationDelta ?? 0);
   next.macro.inflation = Number(clamp(rawInflation, 0.2, 24).toFixed(2));
 
   if (sh.food > 0) {

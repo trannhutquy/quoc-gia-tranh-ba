@@ -61,4 +61,31 @@ describe("Task 1: PRNG, Catalogs, World Creation & Save Validation", () => {
       expect(brokenRes.errorVi).toContain("Quốc gia");
     }
   });
+
+  it("rejects pendingProposals with invalid nation references and clamps negative GDP / out-of-range taxes", () => {
+    const world = createInitialWorld({ seed: 12, nationCount: 6, maxTurns: 16 });
+    const firstId = Object.keys(world.nations)[0];
+    const save = serializeWorldSave({ world, mode: "single", focusNationId: firstId });
+
+    const badProp = structuredClone(save);
+    badProp.world.pendingProposals.push({
+      id: "bad_p1",
+      type: "blocInvite",
+      fromNationId: firstId,
+      toNationId: "ghost_nation",
+      blocId: "ghost_bloc",
+    });
+    const badRes = parseAndValidateSaveFile(JSON.stringify(badProp));
+    expect(badRes.ok).toBe(false);
+
+    const wildNums = structuredClone(save);
+    wildNums.world.nations[firstId].macro.gdp = -500;
+    wildNums.world.nations[firstId].economy.taxes.corporate = 5.0;
+    const clampedRes = parseAndValidateSaveFile(JSON.stringify(wildNums));
+    expect(clampedRes.ok).toBe(true);
+    if (clampedRes.ok) {
+      expect(clampedRes.save.world.nations[firstId].macro.gdp).toBeGreaterThanOrEqual(100);
+      expect(clampedRes.save.world.nations[firstId].economy.taxes.corporate).toBeLessThanOrEqual(0.5);
+    }
+  });
 });

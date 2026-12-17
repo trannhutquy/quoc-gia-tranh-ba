@@ -400,6 +400,33 @@ export const TradeDealProposalPayloadSchema = z.object({
 });
 export type TradeDealProposalPayload = z.infer<typeof TradeDealProposalPayloadSchema>;
 
+export const NationSetupPatchSchema = NationSetupSchema.partial();
+
+export const NewDiplomaticProposalSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("tradeDeal"),
+    fromNationId: z.string(),
+    toNationId: z.string(),
+    deal: TradeDealProposalPayloadSchema,
+    noteVi: z.string().optional(),
+  }),
+  z.object({
+    type: z.literal("blocInvite"),
+    fromNationId: z.string(),
+    toNationId: z.string(),
+    blocId: z.string(),
+    noteVi: z.string().optional(),
+  }),
+  z.object({
+    type: z.literal("blocAid"),
+    fromNationId: z.string(),
+    toNationId: z.string(),
+    blocId: z.string(),
+    amount: z.number().positive(),
+  }),
+]);
+export type NewDiplomaticProposal = z.infer<typeof NewDiplomaticProposalSchema>;
+
 export const DiplomaticProposalSchema = z.discriminatedUnion("type", [
   z.object({
     id: z.string(),
@@ -596,65 +623,67 @@ export interface PublicRoomMeta {
   seats: RoomPlayerSeat[];
 }
 
-export type ClientMessage =
-  | {
-      type: "create_room";
-      displayName: string;
-      nationCount: 6 | 8 | 10;
-      maxTurns: 16 | 32;
-      turnTimerSeconds: number;
-    }
-  | {
-      type: "restore_room_from_save";
-      displayName: string;
-      rawSaveJson: string;
-      turnTimerSeconds?: number;
-    }
-  | {
-      type: "join_room";
-      roomCode: string;
-      displayName: string;
-      reconnectToken?: string;
-      preferredNationId?: string;
-    }
-  | {
-      type: "select_seat";
-      nationId: string;
-    }
-  | {
-      type: "customize_nation";
-      nationId: string;
-      setupPatch: Partial<NationSetup>;
-    }
-  | {
-      type: "start_match";
-    }
-  | {
-      type: "submit_orders";
-      orders: NationTurnOrders;
-      ready: boolean;
-    }
-  | {
-      type: "send_proposal";
-      proposal: Omit<DiplomaticProposal, "id">;
-    }
-  | {
-      type: "respond_proposal";
-      proposalId: string;
-      accepted: boolean;
-    }
-  | {
-      type: "send_chat";
-      channel: "global" | "bloc" | "direct";
-      targetId?: string;
-      text: string;
-    }
-  | {
-      type: "export_room_save";
-    }
-  | {
-      type: "enable_endless";
-    };
+export const ClientMessageSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("create_room"),
+    displayName: z.string(),
+    nationCount: z.union([z.literal(6), z.literal(8), z.literal(10)]),
+    maxTurns: z.union([z.literal(16), z.literal(32)]),
+    turnTimerSeconds: z.number().int().min(0).max(600),
+  }),
+  z.object({
+    type: z.literal("restore_room_from_save"),
+    displayName: z.string(),
+    rawSaveJson: z.string(),
+    turnTimerSeconds: z.number().int().min(0).max(600).optional(),
+  }),
+  z.object({
+    type: z.literal("join_room"),
+    roomCode: z.string(),
+    displayName: z.string(),
+    reconnectToken: z.string().optional(),
+    preferredNationId: z.string().optional(),
+  }),
+  z.object({
+    type: z.literal("select_seat"),
+    nationId: z.string(),
+  }),
+  z.object({
+    type: z.literal("customize_nation"),
+    nationId: z.string(),
+    setupPatch: NationSetupPatchSchema,
+  }),
+  z.object({
+    type: z.literal("start_match"),
+  }),
+  z.object({
+    type: z.literal("submit_orders"),
+    orders: NationTurnOrdersSchema,
+    ready: z.boolean(),
+  }),
+  z.object({
+    type: z.literal("send_proposal"),
+    proposal: NewDiplomaticProposalSchema,
+  }),
+  z.object({
+    type: z.literal("respond_proposal"),
+    proposalId: z.string(),
+    accepted: z.boolean(),
+  }),
+  z.object({
+    type: z.literal("send_chat"),
+    channel: z.enum(["global", "bloc", "direct"]),
+    targetId: z.string().optional(),
+    text: z.string(),
+  }),
+  z.object({
+    type: z.literal("export_room_save"),
+  }),
+  z.object({
+    type: z.literal("enable_endless"),
+  }),
+]);
+export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 
 export type ServerMessage =
   | {
