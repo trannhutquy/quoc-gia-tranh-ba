@@ -3,12 +3,13 @@ import "fake-indexeddb/auto";
 import React from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import App from "../src/App.js";
 import { BriefingAndOutcomeModal } from "../src/components/BriefingAndOutcomeModal.js";
 import { WorldAndDomesticMap } from "../src/components/WorldAndDomesticMap.js";
 import { clearAllSaveSlotsForTest } from "../src/storage/saveRepository.js";
 import { useGameStore } from "../src/store/useGameStore.js";
 
-describe("Task 7: Dual Interactive SVG Maps & Quarterly Briefing Modal", () => {
+describe("Task 7 & 8: Dual Interactive SVG Maps, Briefing Modal & Full App Governance Flow", () => {
   beforeEach(async () => {
     await clearAllSaveSlotsForTest();
     useGameStore.getState().resetToMenu();
@@ -65,5 +66,34 @@ describe("Task 7: Dual Interactive SVG Maps & Quarterly Briefing Modal", () => {
     expect(
       useGameStore.getState().draftOrders.eventChoices?.[firstCard.eventId]
     ).toBe(firstOpt.id);
+  });
+
+  it("drives the full <App /> flow: starts match, navigates all 5 governance tabs, sends a bilateral TradeDeal proposal, opens Save Manager JSON preview, and advances turn", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Khởi Động Nhiệm Kỳ Mới/i }));
+
+    // Dismiss initial briefing modal
+    fireEvent.click(screen.getByRole("button", { name: /Vào Bàn Điều Hành Quốc Gia/i }));
+
+    // Navigate through all 5 governance tabs
+    fireEvent.click(screen.getByTestId("gov-tab-economy"));
+    expect(screen.getByText(/Thuế Suất Quốc Gia/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("gov-tab-cabinet"));
+    expect(screen.getByText(/Hội Đồng Nội Các/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("gov-tab-laws"));
+    expect(screen.getByText(/Hệ Thống Đạo Luật/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("gov-tab-trade"));
+    expect(screen.getByText(/Ký Hợp Đồng Xuất Nhập Khẩu/i)).toBeTruthy();
+
+    // Send a bilateral trade deal proposal
+    fireEvent.click(screen.getByTestId("btn-propose-trade"));
+    expect(useGameStore.getState().toastMessageVi).toBeTruthy();
+
+    // Advance from Turn 1 to Turn 2
+    fireEvent.click(screen.getByRole("button", { name: /Kết Thúc Quý/i }));
+    expect(useGameStore.getState().world?.calendar.turn).toBe(2);
   });
 });

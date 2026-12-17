@@ -1,0 +1,1174 @@
+import React, { useState } from "react";
+import {
+  BlocType,
+  COMMODITY_IDS,
+  COMMODITY_LABELS_VI,
+  CommodityId,
+  computeCommodityBalance,
+  FactionId,
+  makeRelationKey,
+  MinistryId,
+  POLICY_CATALOG,
+  SpyMissionType,
+  VICTORY_GOAL_LABELS_VI,
+} from "@quoc-gia/shared";
+import {
+  ArrowRightLeft,
+  BarChart3,
+  Coins,
+  Eye,
+  Scale,
+  Shield,
+  Swords,
+  Users,
+} from "lucide-react";
+import { GovernanceTabId, useGameStore } from "../store/useGameStore.js";
+
+const FACTION_LABELS_VI: Record<FactionId, string> = {
+  military: "Giới Quân sự",
+  bureaucracy: "Bộ máy Quan chức",
+  oligarchs: "Tập đoàn Tài phiệt",
+  labor: "Công đoàn Lao động",
+  middleClass: "Tầng lớp Trung lưu",
+};
+
+const BLOC_TYPE_LABELS_VI: Record<BlocType, string> = {
+  tradeBloc: "Khối Thị trường Chung (Miễn thuế +15% thương mại)",
+  defensePact: "Hiệp ước Phòng thủ (+20% lá chắn quân sự & phản gián)",
+  grandAlliance: "Liên bang Chiến lược Toàn diện (Kinh tế + Quân sự)",
+};
+
+export function GovernanceTabs() {
+  const world = useGameStore((s) => s.world);
+  const myNationId = useGameStore((s) => s.myNationId);
+  const activeTab = useGameStore((s) => s.activeTab);
+  const selectedForeignNationId = useGameStore((s) => s.selectedForeignNationId);
+  const draftOrders = useGameStore((s) => s.draftOrders);
+  const setActiveTab = useGameStore((s) => s.setActiveTab);
+  const selectForeignNation = useGameStore((s) => s.selectForeignNation);
+  const updateDraftOrders = useGameStore((s) => s.updateDraftOrders);
+  const sendDiplomaticProposal = useGameStore((s) => s.sendDiplomaticProposal);
+  const respondToProposal = useGameStore((s) => s.respondToProposal);
+
+  // Trade Deal form local state
+  const [dealRole, setDealRole] = useState<"export" | "import">("export");
+  const [dealCommodity, setDealCommodity] = useState<CommodityId>("food");
+  const [dealQty, setDealQty] = useState<number>(6);
+  const [dealPrice, setDealPrice] = useState<number>(1.3);
+  const [dealDuration, setDealDuration] = useState<number>(4);
+
+  // Bloc creation form local state
+  const [newBlocName, setNewBlocName] = useState("Liên minh Thái Bình");
+  const [newBlocType, setNewBlocType] = useState<BlocType>("tradeBloc");
+
+  if (!world) return null;
+  const me = world.nations[myNationId];
+  if (!me) return null;
+
+  const foreignList = Object.values(world.nations).filter(
+    (n) => n.id !== myNationId
+  );
+  const partner =
+    (selectedForeignNationId && world.nations[selectedForeignNationId]) ||
+    foreignList[0] ||
+    null;
+
+  const taxes = {
+    ...me.economy.taxes,
+    ...(draftOrders.taxes ?? {}),
+  };
+  const budget = {
+    ...me.economy.budget,
+    ...(draftOrders.budget ?? {}),
+  };
+  const programs = {
+    ...me.economy.programs,
+    ...(draftOrders.programs ?? {}),
+  };
+  const interestRate = draftOrders.interestRate ?? me.economy.interestRate;
+
+  const myBalance = computeCommodityBalance(me);
+  const rankedNations = Object.values(world.nations).sort(
+    (a, b) => b.macro.nationalScore - a.macro.nationalScore
+  );
+  const myRank = rankedNations.findIndex((n) => n.id === myNationId) + 1;
+
+  const myIncomingProposals = world.pendingProposals.filter(
+    (p) => p.toNationId === myNationId
+  );
+
+  const togglePolicyOrder = (polId: string, currentlyEnacted: boolean) => {
+    if (currentlyEnacted) {
+      const curr = new Set(draftOrders.repealPolicies ?? []);
+      if (curr.has(polId)) curr.delete(polId);
+      else curr.add(polId);
+      updateDraftOrders({ repealPolicies: Array.from(curr) });
+    } else {
+      const curr = new Set(draftOrders.enactPolicies ?? []);
+      if (curr.has(polId)) curr.delete(polId);
+      else curr.add(polId);
+      updateDraftOrders({ enactPolicies: Array.from(curr) });
+    }
+  };
+
+  const queueMinisterAction = (
+    ministry: MinistryId,
+    action: "reward" | "replace" | "purge"
+  ) => {
+    const rest = (draftOrders.ministerActions ?? []).filter(
+      (m) => m.ministry !== ministry
+    );
+    updateDraftOrders({
+      ministerActions: [...rest, { ministry, action }],
+    });
+  };
+
+  const tabs: { id: GovernanceTabId; label: string; icon: React.ReactNode }[] = [
+    { id: "overview", label: "Tổng quan", icon: <BarChart3 className="w-4 h-4" /> },
+    { id: "economy", label: "Kinh tế", icon: <Coins className="w-4 h-4" /> },
+    { id: "trade", label: "Giao thương & Khối", icon: <ArrowRightLeft className="w-4 h-4" /> },
+    { id: "cabinet", label: "Nội các & Phe", icon: <Users className="w-4 h-4" /> },
+    { id: "laws", label: "Luật & Điệp vụ", icon: <Scale className="w-4 h-4" /> },
+  ];
+
+  return (
+    <section className="bg-slate-900/90 border border-slate-800 rounded-2xl flex flex-col overflow-hidden">
+      {/* Tab Header */}
+      <div className="flex overflow-x-auto border-b border-slate-800 bg-slate-950/60 px-2 pt-2 gap-1">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            data-testid={`gov-tab-${t.id}`}
+            onClick={() => setActiveTab(t.id)}
+            className={`px-3.5 py-2.5 rounded-t-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition ${
+              activeTab === t.id
+                ? "bg-slate-900 text-amber-300 border-t border-x border-slate-700"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            {t.icon}
+            {t.label}
+            {t.id === "trade" && myIncomingProposals.length > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold">
+                {myIncomingProposals.length}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab Body */}
+      <div className="p-4 space-y-4 overflow-y-auto max-h-[620px] text-xs">
+        {activeTab === "overview" && (
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-amber-400 font-bold">
+                  Khát vọng Quốc gia: {VICTORY_GOAL_LABELS_VI[me.setup.victoryGoal].title}
+                </div>
+                <p className="text-slate-300 mt-0.5">
+                  {VICTORY_GOAL_LABELS_VI[me.setup.victoryGoal].summary}
+                </p>
+              </div>
+              <div className="text-right">
+                <div className="text-lg font-extrabold text-amber-300">
+                  Hạng #{myRank}/{rankedNations.length}
+                </div>
+                <div className="text-slate-400">{me.macro.nationalScore}/1000 điểm</div>
+              </div>
+            </div>
+
+            {/* Core Pillars Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {[
+                ["Pháp quyền", `${me.core.ruleOfLaw.toFixed(1)}/100`, "text-sky-300"],
+                ["Tham nhũng", `${me.macro.corruption.toFixed(1)}%`, "text-amber-300"],
+                ["Lạm phát", `${me.macro.inflation.toFixed(2)}%`, "text-rose-300"],
+                ["Nợ công", `${me.macro.publicDebt.toFixed(0)} tỷ (${me.macro.creditRating})`, "text-slate-200"],
+                ["Chủ quyền", `${me.core.territory.toFixed(0)}/100`, "text-emerald-300"],
+                ["Ngoại giao", `${me.core.diplomacy.toFixed(0)}/100`, "text-indigo-300"],
+                ["Quân lực", `${me.security.combatPower.toFixed(0)}/100`, "text-red-300"],
+                ["Công nghệ & Kỳ lân", `${me.industrial.coreTech.toFixed(0)} (${me.industrial.unicorns} 🦄)`, "text-purple-300"],
+              ].map(([label, val, col]) => (
+                <div
+                  key={label}
+                  className="p-2.5 rounded-xl bg-slate-950 border border-slate-800"
+                >
+                  <div className="text-slate-400 text-[11px]">{label}</div>
+                  <div className={`font-bold text-sm mt-0.5 ${col}`}>{val}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* GDP Trend Sparkline */}
+            {me.history.length > 1 && (
+              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div className="font-bold text-slate-300 mb-2">
+                  Biểu đồ Tăng trưởng GDP Qua Các Quý
+                </div>
+                <svg viewBox="0 0 320 70" className="w-full h-16">
+                  {(() => {
+                    const pts = me.history.slice(-16);
+                    const vals = pts.map((h) => h.gdp);
+                    const minV = Math.min(...vals) * 0.98;
+                    const maxV = Math.max(...vals) * 1.02 + 1;
+                    const poly = pts
+                      .map((h, i) => {
+                        const x = (i / Math.max(1, pts.length - 1)) * 300 + 10;
+                        const y = 60 - ((h.gdp - minV) / (maxV - minV)) * 50;
+                        return `${x},${y}`;
+                      })
+                      .join(" ");
+                    return (
+                      <polyline
+                        fill="none"
+                        stroke="#fbbf24"
+                        strokeWidth="2.5"
+                        points={poly}
+                      />
+                    );
+                  })()}
+                </svg>
+              </div>
+            )}
+
+            {/* Chronicle Log */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                <div className="font-bold text-amber-300">Biên niên sử Quốc gia</div>
+                {me.log.slice(0, 6).map((entry, idx) => (
+                  <div key={idx} className="text-slate-300">
+                    <span className="text-slate-500">[L{entry.turn}]</span> {entry.text}
+                  </div>
+                ))}
+              </div>
+              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                <div className="font-bold text-sky-300">Biến động Khu vực</div>
+                {world.globalLog.slice(0, 6).map((entry, idx) => (
+                  <div key={idx} className="text-slate-300">
+                    <span className="text-slate-500">[L{entry.turn}]</span> {entry.text}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "economy" && (
+          <div className="space-y-4">
+            {/* 5-Commodity Balance */}
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+              <div className="font-bold text-amber-300 text-sm">
+                Cung - Cầu 5 Nhóm Hàng Chiến Lược Nội Địa
+              </div>
+              <div className="space-y-2">
+                {COMMODITY_IDS.map((cid) => {
+                  const b = myBalance[cid];
+                  const comm = me.commodities[cid];
+                  return (
+                    <div
+                      key={cid}
+                      className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-slate-900/90 border border-slate-800"
+                    >
+                      <span className="font-semibold text-slate-200">
+                        {COMMODITY_LABELS_VI[cid]}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-slate-400">
+                          Cung <b className="text-white">{b.supply}</b> / Cầu{" "}
+                          <b className="text-white">{b.demand}</b>
+                        </span>
+                        <span
+                          className={`font-bold px-2 py-0.5 rounded ${
+                            b.net >= 0
+                              ? "bg-emerald-500/15 text-emerald-300"
+                              : "bg-amber-500/15 text-amber-300"
+                          }`}
+                        >
+                          {b.net >= 0 ? `Dư +${b.net}` : `Thiếu ${b.net}`}
+                        </span>
+                        {comm.shortage > 0 && (
+                          <span className="text-red-400 font-bold">
+                            Đứt gãy: -{comm.shortage}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Taxes */}
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div className="font-bold text-amber-300 text-sm">
+                Thuế Suất Quốc Gia & Lãi Suất Điều Hành
+              </div>
+              {(
+                [
+                  ["corporate", "Thuế Thu nhập Doanh nghiệp", 0.05, 0.45, 0.01, taxes.corporate],
+                  ["income", "Thuế Thu nhập Cá nhân", 0.05, 0.45, 0.01, taxes.income],
+                  ["vat", "Thuế Tiêu dùng (VAT)", 0.02, 0.22, 0.01, taxes.vat],
+                  ["property", "Thuế Tài sản & Đất đai", 0.01, 0.18, 0.01, taxes.property],
+                ] as const
+              ).map(([key, label, min, max, step, val]) => (
+                <div key={key} className="space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-slate-300">{label}</span>
+                    <span className="font-bold text-amber-300">
+                      {Math.round(val * 100)}%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={min}
+                    max={max}
+                    step={step}
+                    value={val}
+                    onChange={(e) =>
+                      updateDraftOrders({
+                        taxes: { [key]: Number(e.target.value) },
+                      })
+                    }
+                    className="w-full accent-amber-500"
+                  />
+                </div>
+              ))}
+
+              <div className="space-y-1 pt-2 border-t border-slate-800">
+                <div className="flex justify-between">
+                  <span className="text-slate-300">Lãi suất Ngân hàng Trung ương</span>
+                  <span className="font-bold text-sky-300">
+                    {(interestRate * 100).toFixed(1)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0.01}
+                  max={0.14}
+                  step={0.005}
+                  value={interestRate}
+                  onChange={(e) =>
+                    updateDraftOrders({ interestRate: Number(e.target.value) })
+                  }
+                  className="w-full accent-sky-400"
+                />
+              </div>
+            </div>
+
+            {/* Ministry Budgets & Programs */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                <div className="font-bold text-amber-300">Phân Bổ Ngân Sách 5 Bộ</div>
+                {(
+                  [
+                    ["finance", "Bộ Tài chính"],
+                    ["interior", "Bộ Nội vụ"],
+                    ["defense", "Bộ Quốc phòng"],
+                    ["justice", "Bộ Tư pháp"],
+                    ["foreign", "Bộ Ngoại giao"],
+                  ] as const
+                ).map(([mKey, mLabel]) => (
+                  <div key={mKey} className="space-y-0.5">
+                    <div className="flex justify-between">
+                      <span>{mLabel}</span>
+                      <span className="font-bold">{budget[mKey]}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={50}
+                      max={150}
+                      step={5}
+                      value={budget[mKey]}
+                      onChange={(e) =>
+                        updateDraftOrders({
+                          budget: { [mKey]: Number(e.target.value) },
+                        })
+                      }
+                      className="w-full accent-amber-500"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                <div className="font-bold text-emerald-300">
+                  Chương Trình Đầu Tư Tương Lai & Kỳ Lân
+                </div>
+                {(
+                  [
+                    ["rd", "Khoa học & R&D Bán dẫn"],
+                    ["green", "Hạ tầng Năng lượng Xanh"],
+                    ["welfare", "An sinh & Y tế Toàn dân"],
+                  ] as const
+                ).map(([pKey, pLabel]) => (
+                  <div key={pKey} className="space-y-0.5">
+                    <div className="flex justify-between">
+                      <span>{pLabel}</span>
+                      <span className="font-bold">
+                        {(programs[pKey] * 100).toFixed(1)}% GDP
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={0.05}
+                      step={0.005}
+                      value={programs[pKey]}
+                      onChange={(e) =>
+                        updateDraftOrders({
+                          programs: { [pKey]: Number(e.target.value) },
+                        })
+                      }
+                      className="w-full accent-emerald-400"
+                    />
+                  </div>
+                ))}
+
+                <div className="pt-2 border-t border-slate-800">
+                  <div className="text-slate-400 mb-1">
+                    Tập đoàn Kỳ lân ({me.industrial.unicorns}):
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {me.industrial.unicornNames.map((u) => (
+                      <span
+                        key={u}
+                        className="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/30 text-purple-200"
+                      >
+                        🦄 {u}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "trade" && (
+          <div className="space-y-4">
+            {/* Incoming Proposals */}
+            {myIncomingProposals.length > 0 && (
+              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400 space-y-2">
+                <div className="font-bold text-amber-300 text-sm">
+                  Công Hàm Đề Nghị Đang Chờ Phê Duyệt ({myIncomingProposals.length})
+                </div>
+                {myIncomingProposals.map((p) => {
+                  const sender = world.nations[p.fromNationId]?.setup.name ?? p.fromNationId;
+                  return (
+                    <div
+                      key={p.id}
+                      className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <div>
+                        <div className="font-bold text-white">Từ: {sender}</div>
+                        <div className="text-slate-300">
+                          {p.type === "tradeDeal"
+                            ? `${
+                                p.deal.exporterId === myNationId
+                                  ? "Đề nghị MUA của bạn"
+                                  : "Chào BÁN cho bạn"
+                              } ${p.deal.quantityPerTurn} đv ${
+                                COMMODITY_LABELS_VI[p.deal.commodity]
+                              }/quý × giá ${p.deal.unitPrice} tỷ (${p.deal.durationTurns} quý)`
+                            : p.type === "blocInvite"
+                              ? `Mời gia nhập khối liên minh "${
+                                  world.blocs.find((b) => b.id === p.blocId)?.name ?? p.blocId
+                                }"`
+                              : `Viện trợ liên minh ${p.amount} tỷ`}
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => respondToProposal(p.id, true)}
+                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                        >
+                          Chấp Thuận
+                        </button>
+                        <button
+                          onClick={() => respondToProposal(p.id, false)}
+                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"
+                        >
+                          Từ Chối
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Partner Selector + Bilateral Trade Deal Form */}
+            {partner && (
+              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-bold text-amber-300 text-sm">
+                    Ký Hợp Đồng Xuất Nhập Khẩu & Thuế Quan Song Phương
+                  </div>
+                  <select
+                    value={partner.id}
+                    onChange={(e) => selectForeignNation(e.target.value)}
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-bold text-white"
+                  >
+                    {foreignList.map((fn) => (
+                      <option key={fn.id} value={fn.id}>
+                        Đối tác: {fn.setup.name} {fn.isBot ? "(AI)" : "(Người chơi)"}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Chiều giao dịch
+                    </label>
+                    <select
+                      value={dealRole}
+                      onChange={(e) =>
+                        setDealRole(e.target.value as "export" | "import")
+                      }
+                      className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700"
+                    >
+                      <option value="export">Xuất khẩu (Bán)</option>
+                      <option value="import">Nhập khẩu (Mua)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Mặt hàng
+                    </label>
+                    <select
+                      value={dealCommodity}
+                      onChange={(e) => {
+                        const cid = e.target.value as CommodityId;
+                        setDealCommodity(cid);
+                        setDealPrice(world.worldMarket.basePrices[cid]);
+                      }}
+                      className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700"
+                    >
+                      {COMMODITY_IDS.map((cid) => (
+                        <option key={cid} value={cid}>
+                          {COMMODITY_LABELS_VI[cid].split(" ")[0]} (Sàn{" "}
+                          {world.worldMarket.basePrices[cid]})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Sản lượng/Quý
+                    </label>
+                    <input
+                      type="number"
+                      min={2}
+                      max={40}
+                      value={dealQty}
+                      onChange={(e) => setDealQty(Math.max(1, Number(e.target.value)))}
+                      className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Đơn giá (tỷ)
+                    </label>
+                    <input
+                      type="number"
+                      step={0.1}
+                      min={0.5}
+                      max={10}
+                      value={dealPrice}
+                      onChange={(e) =>
+                        setDealPrice(Math.max(0.2, Number(e.target.value)))
+                      }
+                      className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Thời hạn
+                    </label>
+                    <select
+                      value={dealDuration}
+                      onChange={(e) => setDealDuration(Number(e.target.value))}
+                      className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700"
+                    >
+                      <option value={4}>4 Quý (1 Năm)</option>
+                      <option value={8}>8 Quý (2 Năm)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  data-testid="btn-propose-trade"
+                  onClick={() =>
+                    sendDiplomaticProposal({
+                      type: "tradeDeal",
+                      fromNationId: myNationId,
+                      toNationId: partner.id,
+                      deal: {
+                        exporterId: dealRole === "export" ? myNationId : partner.id,
+                        importerId: dealRole === "export" ? partner.id : myNationId,
+                        commodity: dealCommodity,
+                        quantityPerTurn: dealQty,
+                        unitPrice: dealPrice,
+                        durationTurns: dealDuration,
+                      },
+                    })
+                  }
+                  className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold"
+                >
+                  Gửi Công Hàm Hợp Đồng Tới {partner.setup.name}
+                </button>
+
+                {/* Tariffs, Embargo & Military Coercion against Partner */}
+                {(() => {
+                  const rel =
+                    world.relations[makeRelationKey(myNationId, partner.id)];
+                  const currentTariff =
+                    draftOrders.tariffUpdates?.[partner.id] ??
+                    rel?.tariffs[myNationId] ??
+                    0.05;
+                  const isEmbargoing =
+                    (draftOrders.embargoTargets ?? []).includes(partner.id) ||
+                    Boolean(rel?.embargoedBy.includes(myNationId));
+                  const canCoerce = (rel?.tension ?? 0) >= 45;
+
+                  return (
+                    <div className="pt-3 border-t border-slate-800 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                          Thuế quan đánh lên hàng từ {partner.setup.name}:{" "}
+                          <b className="text-amber-300">
+                            {Math.round(currentTariff * 100)}%
+                          </b>
+                        </span>
+                        <input
+                          type="range"
+                          min={0}
+                          max={0.3}
+                          step={0.05}
+                          value={currentTariff}
+                          onChange={(e) =>
+                            updateDraftOrders({
+                              tariffUpdates: {
+                                [partner.id]: Number(e.target.value),
+                              },
+                            })
+                          }
+                          className="w-36 accent-amber-500"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isEmbargoing) {
+                              updateDraftOrders({
+                                embargoTargets: (
+                                  draftOrders.embargoTargets ?? []
+                                ).filter((id) => id !== partner.id),
+                                revokeEmbargoTargets: [
+                                  ...(draftOrders.revokeEmbargoTargets ?? []),
+                                  partner.id,
+                                ],
+                              });
+                            } else {
+                              updateDraftOrders({
+                                embargoTargets: [
+                                  ...(draftOrders.embargoTargets ?? []),
+                                  partner.id,
+                                ],
+                              });
+                            }
+                          }}
+                          className={`px-3 py-1.5 rounded-lg font-bold border ${
+                            isEmbargoing
+                              ? "bg-red-600/30 border-red-400 text-red-200"
+                              : "bg-slate-900 border-slate-700 text-slate-300 hover:border-red-500/50"
+                          }`}
+                        >
+                          {isEmbargoing ? "Đang Cấm Vận (Bấm để Gỡ)" : "Áp Lệnh Cấm Vận"}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={!canCoerce}
+                          onClick={() =>
+                            updateDraftOrders({
+                              militaryCampaign: {
+                                targetNationId: partner.id,
+                                type: "borderCampaign",
+                              },
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900/80 disabled:opacity-35 border border-red-500/50 text-red-200 font-bold flex items-center gap-1"
+                          title="Yêu cầu Căng thẳng ≥ 45 & 10 Vốn Chính trị"
+                        >
+                          <Swords className="w-3.5 h-3.5" />
+                          Chiến Dịch Biên Giới (Căng thẳng ≥ 45)
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={!canCoerce}
+                          onClick={() =>
+                            updateDraftOrders({
+                              militaryCampaign: {
+                                targetNationId: partner.id,
+                                type: "navalBlockade",
+                              },
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg bg-sky-950/80 hover:bg-sky-900/80 disabled:opacity-35 border border-sky-500/50 text-sky-200 font-bold"
+                        >
+                          Phong Tỏa Hàng Hải
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* Active Trade Deals */}
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+              <div className="font-bold text-sky-300">
+                Hợp Đồng Thương Mại Đang Hiệu Lực ({world.tradeDeals.length})
+              </div>
+              {world.tradeDeals.length === 0 ? (
+                <div className="text-slate-500">Chưa có hợp đồng song phương nào.</div>
+              ) : (
+                world.tradeDeals.map((d) => (
+                  <div
+                    key={d.id}
+                    className="p-2 rounded bg-slate-900 border border-slate-800 flex flex-wrap justify-between gap-2"
+                  >
+                    <span>
+                      <b>{world.nations[d.exporterId]?.setup.name}</b> →{" "}
+                      <b>{world.nations[d.importerId]?.setup.name}</b>:{" "}
+                      {d.quantityPerTurn} đv {COMMODITY_LABELS_VI[d.commodity].split(" ")[0]}{" "}
+                      × {d.unitPrice} tỷ
+                    </span>
+                    <span className="text-amber-300">
+                      Còn {d.turnsRemaining} quý{" "}
+                      {d.frozenByEmbargo ? "(Đóng băng do cấm vận)" : ""}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Alliances & Blocs */}
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div className="font-bold text-amber-300 text-sm flex items-center gap-1.5">
+                <Shield className="w-4 h-4" />
+                Liên Minh & Phe Phái Quốc Tế ({world.blocs.length} Khối)
+              </div>
+
+              {world.blocs.map((bl) => {
+                const isMember = bl.memberIds.includes(myNationId);
+                return (
+                  <div
+                    key={bl.id}
+                    className="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-white">{bl.name}</div>
+                        <div className="text-[11px] text-amber-300">
+                          {BLOC_TYPE_LABELS_VI[bl.type]} • Quỹ khối:{" "}
+                          {bl.treasury.toFixed(0)} tỷ
+                        </div>
+                      </div>
+                      {isMember ? (
+                        <button
+                          onClick={() => updateDraftOrders({ leaveBlocId: bl.id })}
+                          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-red-950 text-slate-300 text-[11px]"
+                        >
+                          Rời Khối
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => updateDraftOrders({ joinBlocId: bl.id })}
+                          className="px-2.5 py-1 rounded bg-amber-500 text-slate-950 font-bold text-[11px]"
+                        >
+                          Xin Gia Nhập
+                        </button>
+                      )}
+                    </div>
+                    <div className="text-slate-300">
+                      Thành viên ({bl.memberIds.length}):{" "}
+                      {bl.memberIds
+                        .map((m) => world.nations[m]?.setup.name ?? m)
+                        .join(", ")}
+                    </div>
+                    {isMember && partner && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {!bl.memberIds.includes(partner.id) ? (
+                          <>
+                            <button
+                              onClick={() =>
+                                sendDiplomaticProposal({
+                                  type: "blocInvite",
+                                  fromNationId: myNationId,
+                                  toNationId: partner.id,
+                                  blocId: bl.id,
+                                })
+                              }
+                              className="px-2.5 py-1 rounded bg-sky-600/30 border border-sky-500/40 text-sky-200 font-semibold"
+                            >
+                              Mời {partner.setup.name} Vào Khối
+                            </button>
+                            <button
+                              onClick={() =>
+                                updateDraftOrders({
+                                  collectiveEmbargoTarget: {
+                                    blocId: bl.id,
+                                    targetNationId: partner.id,
+                                  },
+                                })
+                              }
+                              className="px-2.5 py-1 rounded bg-red-600/25 border border-red-500/40 text-red-200 font-semibold"
+                            >
+                              Bỏ Phiếu Cấm Vận Tập Thể {partner.setup.name}
+                            </button>
+                          </>
+                        ) : (
+                          bl.founderId === myNationId &&
+                          bl.treasury >= 15 && (
+                            <button
+                              onClick={() =>
+                                updateDraftOrders({
+                                  blocAidGrant: {
+                                    blocId: bl.id,
+                                    recipientNationId: partner.id,
+                                    amount: 15,
+                                  },
+                                })
+                              }
+                              className="px-2.5 py-1 rounded bg-emerald-600/25 border border-emerald-500/40 text-emerald-200 font-semibold"
+                            >
+                              Giải Ngân 15 Tỷ Cứu Trợ {partner.setup.name}
+                            </button>
+                          )
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Found New Bloc */}
+              <div className="pt-2 border-t border-slate-800 space-y-2">
+                <div className="text-slate-300 font-semibold">
+                  Sáng lập Khối Liên minh Mới (-15 Vốn Chính trị, -20 tỷ Quỹ đầu tiên):
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    value={newBlocName}
+                    onChange={(e) => setNewBlocName(e.target.value)}
+                    placeholder="Tên Liên minh..."
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700"
+                  />
+                  <select
+                    value={newBlocType}
+                    onChange={(e) => setNewBlocType(e.target.value as BlocType)}
+                    className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700"
+                  >
+                    <option value="tradeBloc">Khối Thị trường Chung</option>
+                    <option value="defensePact">Hiệp ước Phòng thủ</option>
+                    <option value="grandAlliance">Liên bang Toàn diện</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateDraftOrders({
+                        createBloc: { name: newBlocName, type: newBlocType },
+                      })
+                    }
+                    className="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400 text-amber-300 font-bold"
+                  >
+                    {draftOrders.createBloc
+                      ? `Sẽ lập: ${draftOrders.createBloc.name}`
+                      : "+ Sáng Lập Khối"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "cabinet" && (
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div className="font-bold text-amber-300 text-sm">
+                Hội Đồng Nội Các Chính Phủ (5 Bộ Trưởng)
+              </div>
+              <div className="space-y-2.5">
+                {(Object.keys(me.cabinet.ministers) as MinistryId[]).map((mKey) => {
+                  const min = me.cabinet.ministers[mKey];
+                  const queued = draftOrders.ministerActions?.find(
+                    (a) => a.ministry === mKey
+                  );
+                  return (
+                    <div
+                      key={mKey}
+                      className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-white text-sm">
+                            {min.name}{" "}
+                            <span className="text-amber-300 font-normal text-xs">
+                              — {min.title} ({min.ideology})
+                            </span>
+                          </div>
+                          <p className="text-slate-400 mt-0.5">{min.bio}</p>
+                        </div>
+                        {queued && (
+                          <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">
+                            Lệnh: {queued.action}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div className="flex gap-3 text-[11px]">
+                          <span>
+                            Năng lực: <b className="text-emerald-400">{min.competence}/10</b>
+                          </span>
+                          <span>
+                            Trung thành:{" "}
+                            <b
+                              className={
+                                min.loyalty < 45 ? "text-red-400" : "text-sky-300"
+                              }
+                            >
+                              {min.loyalty.toFixed(0)}%
+                            </b>
+                          </span>
+                          <span>
+                            Tham nhũng: <b className="text-amber-300">{min.corrupt}%</b>
+                          </span>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <button
+                            onClick={() => queueMinisterAction(mKey, "reward")}
+                            className="px-2 py-1 rounded bg-emerald-600/20 border border-emerald-500/40 text-emerald-300"
+                          >
+                            Thưởng (-5 tỷ)
+                          </button>
+                          <button
+                            onClick={() => queueMinisterAction(mKey, "replace")}
+                            className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-200"
+                          >
+                            Thay thế (-8 VCT)
+                          </button>
+                          <button
+                            onClick={() => queueMinisterAction(mKey, "purge")}
+                            className="px-2 py-1 rounded bg-red-900/40 border border-red-500/40 text-red-200"
+                          >
+                            Thanh trừng (-10 VCT)
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 5 Factions & Coup Risk */}
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-amber-300 text-sm">
+                  5 Phe Phái Quyền Lực & Nguy Cơ Binh Biến
+                </span>
+                <span
+                  className={`font-bold px-2.5 py-0.5 rounded ${
+                    me.security.coupRisk >= 50
+                      ? "bg-red-600/30 text-red-300"
+                      : "bg-slate-800 text-slate-300"
+                  }`}
+                >
+                  Rủi ro Đảo chính: {me.security.coupRisk.toFixed(1)}%
+                </span>
+              </div>
+              {(Object.keys(me.factions) as FactionId[]).map((fKey) => {
+                const f = me.factions[fKey];
+                return (
+                  <div key={fKey} className="space-y-1">
+                    <div className="flex justify-between">
+                      <span className="font-semibold text-slate-200">
+                        {FACTION_LABELS_VI[fKey]} (Quyền lực {f.power})
+                      </span>
+                      <span
+                        className={`font-bold ${
+                          f.approval < 35 ? "text-red-400" : "text-emerald-400"
+                        }`}
+                      >
+                        Ủng hộ {f.approval.toFixed(0)}%
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+                      <div
+                        className={`h-full ${
+                          f.approval < 35 ? "bg-red-500" : "bg-emerald-500"
+                        }`}
+                        style={{ width: `${Math.min(100, Math.max(0, f.approval))}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "laws" && (
+          <div className="space-y-4">
+            {/* Espionage & Emergency */}
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-bold text-amber-300 text-sm flex items-center gap-1.5">
+                  <Eye className="w-4 h-4" />
+                  Tình Báo, Phản Gián & Sắc Lệnh Khẩn Cấp
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateDraftOrders({
+                      emergencyToggle: !me.security.emergencyActive,
+                    })
+                  }
+                  className={`px-3 py-1 rounded-lg font-bold border ${
+                    me.security.emergencyActive
+                      ? "bg-red-600 text-white border-red-400"
+                      : "bg-slate-900 text-red-300 border-red-500/40"
+                  }`}
+                >
+                  {me.security.emergencyActive
+                    ? "Đang Thiết Quân Luật (Bấm để Gỡ)"
+                    : "Ban Bố Tình Trạng Khẩn Cấp (-12 VCT)"}
+                </button>
+              </div>
+
+              {partner && (
+                <div className="space-y-2">
+                  <div className="text-slate-300">
+                    Cử điệp viên ngầm sang <b>{partner.setup.name}</b> (-6 tỷ Ngân
+                    khố • Phản gián hiện tại của ta: {me.security.counterIntel}/100):
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(
+                      [
+                        ["probeIntel", "Do thám Hồ sơ Mật"],
+                        ["agitateBorder", "Kích động Bất mãn Biên giới"],
+                        ["stealTech", "Đánh cắp Công nghệ Lõi"],
+                      ] as [SpyMissionType, string][]
+                    ).map(([sType, sLabel]) => {
+                      const active =
+                        draftOrders.spyMission?.targetNationId === partner.id &&
+                        draftOrders.spyMission?.type === sType;
+                      return (
+                        <button
+                          key={sType}
+                          type="button"
+                          onClick={() =>
+                            updateDraftOrders({
+                              spyMission: {
+                                targetNationId: partner.id,
+                                type: sType,
+                              },
+                            })
+                          }
+                          className={`px-3 py-1.5 rounded-lg font-bold border ${
+                            active
+                              ? "bg-amber-500 text-slate-950 border-amber-300"
+                              : "bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-500/50"
+                          }`}
+                        >
+                          {sLabel}
+                        </button>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      onClick={() => updateDraftOrders({ counterIntelDelta: 10 })}
+                      className="px-3 py-1.5 rounded-lg bg-sky-950 border border-sky-500/40 text-sky-300 font-bold"
+                    >
+                      +10 Phản Gián Nội Địa (-5 tỷ)
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* 24 Laws Catalog */}
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+              <div className="font-bold text-amber-300 text-sm">
+                Hệ Thống Đạo Luật Quốc Gia (24 Đạo Luật Chiến Lược)
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {POLICY_CATALOG.map((pol) => {
+                  const isEnacted = me.policies.enacted.includes(pol.id);
+                  const willEnact = (draftOrders.enactPolicies ?? []).includes(pol.id);
+                  const willRepeal = (draftOrders.repealPolicies ?? []).includes(pol.id);
+                  return (
+                    <div
+                      key={pol.id}
+                      className={`p-3 rounded-xl border flex flex-col justify-between gap-2 ${
+                        isEnacted
+                          ? "bg-emerald-950/30 border-emerald-500/40"
+                          : "bg-slate-900/90 border-slate-800"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-white">{pol.name}</span>
+                          <span className="text-[11px] text-amber-300 shrink-0">
+                            {pol.politicalCapitalCost} VCT
+                          </span>
+                        </div>
+                        <p className="text-slate-400 mt-1">{pol.description}</p>
+                      </div>
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-[11px] text-slate-400">
+                          Chi phí duy trì: {pol.quarterlyCost} tỷ/quý
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => togglePolicyOrder(pol.id, isEnacted)}
+                          className={`px-2.5 py-1 rounded-lg font-bold text-[11px] ${
+                            isEnacted
+                              ? willRepeal
+                                ? "bg-red-600 text-white"
+                                : "bg-emerald-600/30 text-emerald-300"
+                              : willEnact
+                                ? "bg-amber-500 text-slate-950"
+                                : "bg-slate-800 hover:bg-slate-700 text-amber-300"
+                          }`}
+                        >
+                          {isEnacted
+                            ? willRepeal
+                              ? "Sẽ Bãi bỏ"
+                              : "Đang Hiệu lực (Bãi bỏ)"
+                            : willEnact
+                              ? "Đã Ký Ban hành ✓"
+                              : "Ban Hành"}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

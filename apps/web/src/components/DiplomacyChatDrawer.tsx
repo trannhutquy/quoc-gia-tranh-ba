@@ -1,0 +1,170 @@
+import React, { useState } from "react";
+import { MessageSquare, Send, X } from "lucide-react";
+import { useGameStore } from "../store/useGameStore.js";
+
+export function DiplomacyChatDrawer() {
+  const showChatDrawer = useGameStore((s) => s.showChatDrawer);
+  const mode = useGameStore((s) => s.mode);
+  const world = useGameStore((s) => s.world);
+  const myNationId = useGameStore((s) => s.myNationId);
+  const chatMessages = useGameStore((s) => s.chatMessages);
+  const setShowChatDrawer = useGameStore((s) => s.setShowChatDrawer);
+  const sendChat = useGameStore((s) => s.sendChat);
+
+  const [channel, setChannel] = useState<"global" | "bloc" | "direct">("global");
+  const [targetId, setTargetId] = useState<string>("");
+  const [text, setText] = useState("");
+
+  if (!showChatDrawer || !world) return null;
+
+  const myBlocs = world.blocs.filter((b) => b.memberIds.includes(myNationId));
+  const foreignNations = Object.values(world.nations).filter(
+    (n) => n.id !== myNationId
+  );
+
+  const effectiveTarget =
+    channel === "bloc"
+      ? targetId || myBlocs[0]?.id
+      : channel === "direct"
+        ? targetId || foreignNations[0]?.id
+        : undefined;
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    if (mode.startsWith("online")) {
+      sendChat(channel, text.trim(), effectiveTarget);
+    }
+    setText("");
+  };
+
+  return (
+    <div className="fixed inset-y-0 right-0 z-40 w-full max-w-md bg-slate-900 border-l border-slate-700 shadow-2xl flex flex-col">
+      <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-800">
+        <div className="font-bold text-amber-300 flex items-center gap-2 text-sm">
+          <MessageSquare className="w-4 h-4" />
+          Đường Dây Nóng Ngoại Giao & Liên Minh
+        </div>
+        <button
+          onClick={() => setShowChatDrawer(false)}
+          className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="flex gap-1.5 p-3 border-b border-slate-800 text-xs">
+        {(
+          [
+            ["global", "Toàn Thế Giới"],
+            ["bloc", "Mật Liên Minh"],
+            ["direct", "Song Phương"],
+          ] as const
+        ).map(([ch, label]) => (
+          <button
+            key={ch}
+            type="button"
+            onClick={() => {
+              setChannel(ch);
+              setTargetId("");
+            }}
+            className={`px-3 py-1.5 rounded-lg font-bold ${
+              channel === ch
+                ? "bg-amber-500 text-slate-950"
+                : "bg-slate-800 text-slate-300"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {channel === "bloc" && (
+        <div className="px-3 py-2 bg-slate-950 border-b border-slate-800 text-xs">
+          {myBlocs.length === 0 ? (
+            <span className="text-slate-400">
+              Bạn chưa tham gia Khối Liên minh nào.
+            </span>
+          ) : (
+            <select
+              value={effectiveTarget ?? ""}
+              onChange={(e) => setTargetId(e.target.value)}
+              className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700"
+            >
+              {myBlocs.map((b) => (
+                <option key={b.id} value={b.id}>
+                  Kênh mật: {b.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+
+      {channel === "direct" && (
+        <div className="px-3 py-2 bg-slate-950 border-b border-slate-800 text-xs">
+          <select
+            value={effectiveTarget ?? ""}
+            onChange={(e) => setTargetId(e.target.value)}
+            className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700"
+          >
+            {foreignNations.map((fn) => (
+              <option key={fn.id} value={fn.id}>
+                Điện đàm riêng với: {fn.setup.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <div className="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs">
+        {!mode.startsWith("online") ? (
+          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 space-y-2">
+            <p className="font-bold text-amber-300">Chế độ Chơi Đơn (AI)</p>
+            <p>
+              Các quốc gia AI tự động gửi và phản hồi công hàm xuất nhập khẩu /
+              liên minh ngay tại tab <b>Giao thương & Khối</b>. Khi mở{" "}
+              <b>Phòng Online 6–10 người</b>, khung này là kênh chat thời gian
+              thực (Toàn thế giới, Kênh mật nội khối và Nhắn riêng song phương).
+            </p>
+          </div>
+        ) : chatMessages.length === 0 ? (
+          <p className="text-slate-500">Chưa có điện đàm nào trong phòng.</p>
+        ) : (
+          chatMessages.map((m) => (
+            <div
+              key={m.id}
+              className="p-2.5 rounded-xl bg-slate-950 border border-slate-800"
+            >
+              <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <span className="font-bold text-amber-300">{m.senderName}</span>
+                <span>[{m.channel.toUpperCase()}]</span>
+              </div>
+              <p className="text-slate-200 mt-1">{m.text}</p>
+            </div>
+          ))
+        )}
+      </div>
+
+      {mode.startsWith("online") && (
+        <form
+          onSubmit={handleSend}
+          className="p-3 border-t border-slate-800 flex gap-2"
+        >
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Nhập công hàm ngoại giao..."
+            className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs"
+          />
+          <button
+            type="submit"
+            className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
