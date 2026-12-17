@@ -4,6 +4,7 @@ import {
   Compass,
   Flag,
   Globe2,
+  Info,
   Landmark,
   MessageSquare,
   Save,
@@ -12,6 +13,22 @@ import {
   X,
 } from "lucide-react";
 import { useGameStore } from "../store/useGameStore.js";
+import { METRIC_GUIDES, MetricKey } from "../data/metricGuide.js";
+
+const GUIDE_METRIC_KEYS: MetricKey[] = [
+  "treasury",
+  "gdp",
+  "gdpGrowth",
+  "politicalCapital",
+  "stability",
+  "approval",
+  "ruleOfLaw",
+  "corruption",
+  "inflation",
+  "publicDebt",
+  "nationalScore",
+  "commodityBalance",
+];
 
 const STEPS = [
   {
@@ -140,6 +157,40 @@ export function GuideModal() {
                 <li>• Theo dõi “Bản tin” để xử lý sự kiện trước khi chốt quý.</li>
                 <li>• Online: bấm “Chốt Quý” để hệ thống biết bạn đã sẵn sàng.</li>
               </ul>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 font-bold text-[#f3d489] text-sm">
+              <Info className="w-4 h-4" /> Cẩm nang chỉ số
+            </div>
+            <p className="text-[11px] text-[#93a8bc] leading-relaxed">
+              Các chỉ số thường gặp và thang đo tương ứng. Rê chuột hoặc bấm biểu tượng ⓘ cạnh chỉ số trong game để xem giải thích nhanh.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+              {GUIDE_METRIC_KEYS.map((key) => {
+                const metric = METRIC_GUIDES[key];
+                return (
+                  <div key={key} className="panel-soft rounded-xl p-3">
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#f4f8fc]">
+                        {metric.label}
+                      </span>
+                      <span className="rounded-full border border-[rgba(148,180,204,0.24)] bg-[#13273d] px-2 py-0.5 text-[10px] font-semibold text-[#9bc8ff]">
+                        {metric.scale}
+                      </span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-[#b7c9da]">
+                      {metric.description}
+                    </p>
+                    <p className="mt-1.5 text-[10px] font-semibold text-[#93a8bc]">
+                      {metric.goodDirection > 0
+                        ? "↑ Tăng là tốt, giảm là bất lợi"
+                        : "↓ Giảm là tốt, tăng là bất lợi"}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

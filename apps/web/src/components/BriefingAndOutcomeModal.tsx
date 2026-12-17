@@ -1,7 +1,9 @@
 import React from "react";
-import { VICTORY_GOAL_LABELS_VI } from "@quoc-gia/shared";
+import { EVENT_CATALOG, VICTORY_GOAL_LABELS_VI } from "@quoc-gia/shared";
 import { Award, Check, Download, Infinity as InfinityIcon, Newspaper, Skull, X } from "lucide-react";
 import { useGameStore } from "../store/useGameStore.js";
+import { describeEventEffects } from "../utils/metricEffects.js";
+import { MetricHelp } from "./MetricHelp.js";
 
 const COLLAPSE_REASON_VI: Record<string, string> = {
   coup: "Đảo chính quân sự lật đổ nội các",
@@ -170,16 +172,22 @@ export function BriefingAndOutcomeModal() {
               <div className="font-bold uppercase text-[#f0c86a] mb-1">
                 Quyết toán tài khóa & ngoại thương
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#93a8bc]">Thu thuế (sau thất thoát):</span>
-                <span className="text-[#7ee2a8] font-bold">
+              <div className="flex justify-between gap-2">
+                <span className="inline-flex items-center gap-1 text-[#93a8bc]">
+                  Thu thuế (sau thất thoát):
+                  <MetricHelp metric="taxRevenue" />
+                </span>
+                <span className="text-[#7ee2a8] font-bold whitespace-nowrap">
                   +{(rep.taxRevenue - rep.corruptionLeak).toFixed(1)} tỷ
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#93a8bc]">Cán cân xuất nhập khẩu & thuế quan:</span>
+              <div className="flex justify-between gap-2">
+                <span className="inline-flex items-center gap-1 text-[#93a8bc]">
+                  Cán cân xuất nhập khẩu & thuế quan:
+                  <MetricHelp metric="tradeBalance" />
+                </span>
                 <span
-                  className={`font-bold ${
+                  className={`font-bold whitespace-nowrap ${
                     rep.tradeNetRevenue + rep.tariffRevenue >= 0
                       ? "text-[#7ee2a8]"
                       : "text-[#ff8a8a]"
@@ -189,10 +197,13 @@ export function BriefingAndOutcomeModal() {
                   {(rep.tradeNetRevenue + rep.tariffRevenue).toFixed(1)} tỷ
                 </span>
               </div>
-              <div className="flex justify-between border-t border-[rgba(148,180,204,0.16)] pt-1">
-                <span className="text-[#c7d8e8] font-semibold">Thặng dư / Thâm hụt ròng:</span>
+              <div className="flex justify-between gap-2 border-t border-[rgba(148,180,204,0.16)] pt-1">
+                <span className="inline-flex items-center gap-1 text-[#c7d8e8] font-semibold">
+                  Thặng dư / Thâm hụt ròng:
+                  <MetricHelp metric="fiscalNetBalance" />
+                </span>
                 <span
-                  className={`font-extrabold ${
+                  className={`font-extrabold whitespace-nowrap ${
                     rep.netBalance >= 0 ? "text-[#7ee2a8]" : "text-[#ff8a8a]"
                   }`}
                 >
@@ -206,11 +217,19 @@ export function BriefingAndOutcomeModal() {
           {/* Dilemma Cards */}
           {me.events.hand.length > 0 ? (
             <div className="space-y-4">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#f3d489]">
-                Hồ sơ trình nguyên thủ phê duyệt ({me.events.hand.length})
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-[#f3d489]">
+                  Hồ sơ trình nguyên thủ phê duyệt ({me.events.hand.length})
+                </div>
+                <p className="mt-1 text-[11px] text-[#93a8bc] leading-relaxed">
+                  Mỗi phương án hiển thị tác động thực tế lên chỉ số. Phần sau mũi tên là ước tính nếu chọn ngay bây giờ; các phương án khác trong quý có thể cộng dồn thêm.
+                </p>
               </div>
               {me.events.hand.map((card) => {
                 const chosenId = draftOrders.eventChoices?.[card.eventId];
+                const eventDef = EVENT_CATALOG.find(
+                  (event) => event.id === card.eventId
+                );
                 return (
                   <div
                     key={card.eventId}
@@ -227,6 +246,15 @@ export function BriefingAndOutcomeModal() {
                     <div className="space-y-2">
                       {card.options.map((opt) => {
                         const isPicked = chosenId === opt.id;
+                        const optionDef = eventDef?.options.find(
+                          (option) => option.id === opt.id
+                        );
+                        const effectSummary = optionDef
+                          ? describeEventEffects(me, optionDef.effects)
+                          : null;
+                        const hasStructuredEffects = Boolean(
+                          effectSummary && effectSummary.changes.length > 0
+                        );
                         return (
                           <button
                             key={opt.id}
@@ -241,13 +269,49 @@ export function BriefingAndOutcomeModal() {
                                 : "bg-[#0b1c2e]/86 border-[rgba(148,180,204,0.16)] hover:border-[rgba(148,180,204,0.35)] text-[#dbe8f5]"
                             }`}
                           >
-                            <div>
+                            <div className="min-w-0 flex-1">
                               <div className="font-bold text-xs md:text-sm">
                                 {opt.label}
                               </div>
-                              <div className="text-[11px] text-[#f0c86a]/90 mt-0.5">
-                                {opt.hintVi}
-                              </div>
+                              {hasStructuredEffects && effectSummary ? (
+                                <div className="mt-2 space-y-1.5">
+                                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#93a8bc]">
+                                    Tác động dự kiến
+                                  </div>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {effectSummary.changes.map((change) => (
+                                      <span
+                                        key={change.id}
+                                        title={`${change.label} (${change.scale}): ${change.description} Hiện tại ${change.beforeText} → dự kiến ${change.afterText}.`}
+                                        className={`inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-lg border px-2 py-1 text-[11px] leading-tight ${
+                                          change.beneficial
+                                            ? "border-[#62d394]/35 bg-[#62d394]/10 text-[#a5f0c7]"
+                                            : "border-[#f06a6a]/35 bg-[#f06a6a]/10 text-[#ffb0b0]"
+                                        }`}
+                                      >
+                                        <span className="font-bold">
+                                          {change.label}
+                                        </span>
+                                        <span className="font-extrabold">
+                                          {change.deltaText}
+                                        </span>
+                                        <span className="text-[10px] opacity-80">
+                                          {change.beforeText} → {change.afterText}
+                                        </span>
+                                      </span>
+                                    ))}
+                                  </div>
+                                  {effectSummary.hasHiddenOutcome && (
+                                    <div className="text-[10px] text-[#9bc8ff]">
+                                      Mở khóa một diễn biến mới trong các quý sau.
+                                    </div>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="text-[11px] text-[#f0c86a]/90 mt-0.5">
+                                  {opt.hintVi}
+                                </div>
+                              )}
                             </div>
                             {isPicked && (
                               <span className="px-2 py-0.5 rounded bg-[#e7b85a] text-[#1a1407] text-xs font-extrabold flex items-center gap-1 shrink-0">

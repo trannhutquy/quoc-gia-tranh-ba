@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useGameStore } from "../store/useGameStore.js";
 import { FlagBadge } from "./HomeAndLobby.js";
+import { MetricHelp } from "./MetricHelp.js";
 
 export function TopCommandBar() {
   const mode = useGameStore((s) => s.mode);
@@ -103,8 +104,10 @@ export function TopCommandBar() {
 
         {/* Hot Macro KPIs */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <div className="px-2.5 py-1.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
-            <span className="text-[#93a8bc]">Ngân khố: </span>
+          <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
+            <span className="inline-flex items-center gap-1 text-[#93a8bc]">
+              Ngân khố <MetricHelp metric="treasury" />
+            </span>
             <span
               className={`font-bold ${
                 me.resources.treasury < 0 ? "text-[#ff8a8a]" : "text-[#7ee2a8]"
@@ -113,9 +116,11 @@ export function TopCommandBar() {
               {me.resources.treasury.toFixed(1)} tỷ
             </span>
           </div>
-          <div className="px-2.5 py-1.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
-            <span className="text-[#93a8bc]">GDP: </span>
-            <span className="font-bold text-[#f4f8fc]">{me.macro.gdp.toFixed(0)}</span>{" "}
+          <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
+            <span className="inline-flex items-center gap-1 text-[#93a8bc]">
+              GDP <MetricHelp metric="gdp" />
+            </span>
+            <span className="font-bold text-[#f4f8fc]">{me.macro.gdp.toFixed(0)}</span>
             <span
               className={
                 me.macro.gdpGrowth >= 0 ? "text-[#7ee2a8]" : "text-[#ff8a8a]"
@@ -125,20 +130,26 @@ export function TopCommandBar() {
               {me.macro.gdpGrowth}%)
             </span>
           </div>
-          <div className="px-2.5 py-1.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
-            <span className="text-[#93a8bc]">Vốn CT: </span>
+          <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
+            <span className="inline-flex items-center gap-1 text-[#93a8bc]">
+              Vốn chính trị <MetricHelp metric="politicalCapital" />
+            </span>
             <span className="font-bold text-[#f3d489]">
               {me.resources.politicalCapital.toFixed(1)}
             </span>
           </div>
-          <div className="px-2.5 py-1.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
-            <span className="text-[#93a8bc]">Ổn định: </span>
+          <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
+            <span className="inline-flex items-center gap-1 text-[#93a8bc]">
+              Ổn định <MetricHelp metric="stability" />
+            </span>
             <span className="font-bold text-[#9be1ff]">
               {me.macro.stability.toFixed(0)}
             </span>
           </div>
-          <div className="px-2.5 py-1.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
-            <span className="text-[#93a8bc]">Ủng hộ: </span>
+          <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
+            <span className="inline-flex items-center gap-1 text-[#93a8bc]">
+              Ủng hộ <MetricHelp metric="approval" />
+            </span>
             <span
               className={`font-bold ${
                 me.macro.approval < 38 ? "text-[#ff8a8a]" : "text-[#f3d489]"

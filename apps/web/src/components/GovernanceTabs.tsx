@@ -23,6 +23,7 @@ import {
   Users,
 } from "lucide-react";
 import { GovernanceTabId, useGameStore } from "../store/useGameStore.js";
+import { MetricHelp } from "./MetricHelp.js";
 
 const FACTION_LABELS_VI: Record<FactionId, string> = {
   military: "Giới Quân sự",
@@ -175,28 +176,78 @@ export function GovernanceTabs() {
                 <div className="text-lg font-extrabold text-[#f3d489]">
                   Hạng #{myRank}/{rankedNations.length}
                 </div>
-                <div className="text-[#93a8bc]">{me.macro.nationalScore}/1000 điểm</div>
+                <div className="inline-flex items-center gap-1 text-[#93a8bc]">
+                  {me.macro.nationalScore}/1000 điểm
+                  <MetricHelp metric="nationalScore" />
+                </div>
               </div>
             </div>
 
             {/* Core Pillars Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {[
-                ["Pháp quyền", `${me.core.ruleOfLaw.toFixed(1)}/100`, "text-[#9be1ff]"],
-                ["Tham nhũng", `${me.macro.corruption.toFixed(1)}%`, "text-[#f3d489]"],
-                ["Lạm phát", `${me.macro.inflation.toFixed(2)}%`, "text-rose-300"],
-                ["Nợ công", `${me.macro.publicDebt.toFixed(0)} tỷ (${me.macro.creditRating})`, "text-[#dbe8f5]"],
-                ["Chủ quyền", `${me.core.territory.toFixed(0)}/100`, "text-[#a5f0c7]"],
-                ["Ngoại giao", `${me.core.diplomacy.toFixed(0)}/100`, "text-indigo-300"],
-                ["Quân lực", `${me.security.combatPower.toFixed(0)}/100`, "text-[#ffb0b0]"],
-                ["Công nghệ & Kỳ lân", `${me.industrial.coreTech.toFixed(0)} (${me.industrial.unicorns} 🦄)`, "text-[#d2caff]"],
-              ].map(([label, val, col]) => (
+              {(
+                [
+                  {
+                    metric: "ruleOfLaw",
+                    label: "Pháp quyền",
+                    val: `${me.core.ruleOfLaw.toFixed(1)}/100`,
+                    col: "text-[#9be1ff]",
+                  },
+                  {
+                    metric: "corruption",
+                    label: "Tham nhũng",
+                    val: `${me.macro.corruption.toFixed(1)}%`,
+                    col: "text-[#f3d489]",
+                  },
+                  {
+                    metric: "inflation",
+                    label: "Lạm phát",
+                    val: `${me.macro.inflation.toFixed(2)}%`,
+                    col: "text-rose-300",
+                  },
+                  {
+                    metric: "publicDebt",
+                    label: "Nợ công",
+                    val: `${me.macro.publicDebt.toFixed(0)} tỷ (${me.macro.creditRating})`,
+                    col: "text-[#dbe8f5]",
+                  },
+                  {
+                    metric: "territory",
+                    label: "Chủ quyền",
+                    val: `${me.core.territory.toFixed(0)}/100`,
+                    col: "text-[#a5f0c7]",
+                  },
+                  {
+                    metric: "diplomacy",
+                    label: "Ngoại giao",
+                    val: `${me.core.diplomacy.toFixed(0)}/100`,
+                    col: "text-indigo-300",
+                  },
+                  {
+                    metric: "combatPower",
+                    label: "Quân lực",
+                    val: `${me.security.combatPower.toFixed(0)}/100`,
+                    col: "text-[#ffb0b0]",
+                  },
+                  {
+                    metric: "coreTech",
+                    label: "Công nghệ & Kỳ lân",
+                    val: `${me.industrial.coreTech.toFixed(0)} (${me.industrial.unicorns} 🦄)`,
+                    col: "text-[#d2caff]",
+                  },
+                ] as const
+              ).map((pillar) => (
                 <div
-                  key={label}
+                  key={pillar.label}
                   className="p-2.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)]"
                 >
-                  <div className="text-[#93a8bc] text-[11px]">{label}</div>
-                  <div className={`font-bold text-sm mt-0.5 ${col}`}>{val}</div>
+                  <div className="flex items-center gap-1 text-[#93a8bc] text-[11px]">
+                    {pillar.label}
+                    <MetricHelp metric={pillar.metric} />
+                  </div>
+                  <div className={`font-bold text-sm mt-0.5 ${pillar.col}`}>
+                    {pillar.val}
+                  </div>
                 </div>
               ))}
             </div>
@@ -259,8 +310,9 @@ export function GovernanceTabs() {
           <div className="space-y-4">
             {/* 5-Commodity Balance */}
             <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-2.5">
-              <div className="font-bold text-[#f3d489] text-sm">
+              <div className="flex items-center gap-1 font-bold text-[#f3d489] text-sm">
                 Cung - Cầu 5 Nhóm Hàng Chiến Lược Nội Địa
+                <MetricHelp metric="commodityBalance" />
               </div>
               <div className="space-y-2">
                 {COMMODITY_IDS.map((cid) => {
@@ -289,8 +341,9 @@ export function GovernanceTabs() {
                           {b.net >= 0 ? `Dư +${b.net}` : `Thiếu ${b.net}`}
                         </span>
                         {comm.shortage > 0 && (
-                          <span className="text-[#ff8a8a] font-bold">
+                          <span className="inline-flex items-center gap-1 text-[#ff8a8a] font-bold">
                             Đứt gãy: -{comm.shortage}
+                            <MetricHelp metric="shortage" />
                           </span>
                         )}
                       </div>
