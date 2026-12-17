@@ -39,21 +39,21 @@ export function DiplomacyChatDrawer() {
   };
 
   return (
-    <div className="fixed inset-y-0 right-0 z-40 w-full max-w-md bg-slate-900 border-l border-slate-700 shadow-2xl flex flex-col">
-      <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-800">
-        <div className="font-bold text-amber-300 flex items-center gap-2 text-sm">
+    <div className="fixed inset-y-0 right-0 z-40 w-full max-w-md bg-[#0b1c2e] border-l border-[rgba(148,180,204,0.24)] shadow-2xl flex flex-col">
+      <div className="flex items-center justify-between px-4 py-3.5 border-b border-[rgba(148,180,204,0.16)]">
+        <div className="font-bold text-[#f3d489] flex items-center gap-2 text-sm">
           <MessageSquare className="w-4 h-4" />
           Đường Dây Nóng Ngoại Giao & Liên Minh
         </div>
         <button
           onClick={() => setShowChatDrawer(false)}
-          className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400"
+          className="p-1.5 rounded-lg hover:bg-[#13273d] text-[#93a8bc]"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="flex gap-1.5 p-3 border-b border-slate-800 text-xs">
+      <div className="flex gap-1.5 p-3 border-b border-[rgba(148,180,204,0.16)] text-xs">
         {(
           [
             ["global", "Toàn Thế Giới"],
@@ -70,8 +70,8 @@ export function DiplomacyChatDrawer() {
             }}
             className={`px-3 py-1.5 rounded-lg font-bold ${
               channel === ch
-                ? "bg-amber-500 text-slate-950"
-                : "bg-slate-800 text-slate-300"
+                ? "bg-[#e7b85a] text-[#1a1407]"
+                : "bg-[#13273d] text-[#c7d8e8]"
             }`}
           >
             {label}
@@ -80,16 +80,16 @@ export function DiplomacyChatDrawer() {
       </div>
 
       {channel === "bloc" && (
-        <div className="px-3 py-2 bg-slate-950 border-b border-slate-800 text-xs">
+        <div className="px-3 py-2 bg-[#08131f] border-b border-[rgba(148,180,204,0.16)] text-xs">
           {myBlocs.length === 0 ? (
-            <span className="text-slate-400">
+            <span className="text-[#93a8bc]">
               Bạn chưa tham gia Khối Liên minh nào.
             </span>
           ) : (
             <select
               value={effectiveTarget ?? ""}
               onChange={(e) => setTargetId(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700"
+              className="w-full px-2.5 py-1.5 rounded bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)]"
             >
               {myBlocs.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -102,11 +102,11 @@ export function DiplomacyChatDrawer() {
       )}
 
       {channel === "direct" && (
-        <div className="px-3 py-2 bg-slate-950 border-b border-slate-800 text-xs">
+        <div className="px-3 py-2 bg-[#08131f] border-b border-[rgba(148,180,204,0.16)] text-xs">
           <select
             value={effectiveTarget ?? ""}
             onChange={(e) => setTargetId(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700"
+            className="w-full px-2.5 py-1.5 rounded bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)]"
           >
             {foreignNations.map((fn) => (
               <option key={fn.id} value={fn.id}>
@@ -119,8 +119,8 @@ export function DiplomacyChatDrawer() {
 
       <div className="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs">
         {!mode.startsWith("online") ? (
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 space-y-2">
-            <p className="font-bold text-amber-300">Chế độ Chơi Đơn (AI)</p>
+          <div className="p-3 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] text-[#c7d8e8] space-y-2">
+            <p className="font-bold text-[#f3d489]">Chế độ Chơi Đơn (AI)</p>
             <p>
               Các quốc gia AI tự động gửi và phản hồi công hàm xuất nhập khẩu /
               liên minh ngay tại tab <b>Giao thương & Khối</b>. Khi mở{" "}
@@ -129,18 +129,18 @@ export function DiplomacyChatDrawer() {
             </p>
           </div>
         ) : chatMessages.length === 0 ? (
-          <p className="text-slate-500">Chưa có điện đàm nào trong phòng.</p>
+          <p className="text-[#7f95aa]">Chưa có điện đàm nào trong phòng.</p>
         ) : (
           chatMessages.map((m) => (
             <div
               key={m.id}
-              className="p-2.5 rounded-xl bg-slate-950 border border-slate-800"
+              className="p-2.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)]"
             >
-              <div className="flex items-center justify-between text-[11px] text-slate-400">
-                <span className="font-bold text-amber-300">{m.senderName}</span>
+              <div className="flex items-center justify-between text-[11px] text-[#93a8bc]">
+                <span className="font-bold text-[#f3d489]">{m.senderName}</span>
                 <span>[{m.channel.toUpperCase()}]</span>
               </div>
-              <p className="text-slate-200 mt-1">{m.text}</p>
+              <p className="text-[#dbe8f5] mt-1">{m.text}</p>
             </div>
           ))
         )}
@@ -149,17 +149,17 @@ export function DiplomacyChatDrawer() {
       {mode.startsWith("online") && (
         <form
           onSubmit={handleSend}
-          className="p-3 border-t border-slate-800 flex gap-2"
+          className="p-3 border-t border-[rgba(148,180,204,0.16)] flex gap-2"
         >
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Nhập công hàm ngoại giao..."
-            className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs"
+            className="flex-1 px-3 py-2 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.24)] text-xs"
           />
           <button
             type="submit"
-            className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
+            className="px-3.5 py-2 rounded-xl btn-primary font-bold"
           >
             <Send className="w-4 h-4" />
           </button>

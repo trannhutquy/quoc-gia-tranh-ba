@@ -88,7 +88,7 @@ export function WorldAndDomesticMap() {
   };
 
   return (
-    <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 md:p-4 flex flex-col gap-3">
+    <section className="bg-[#0b1c2e]/86 border border-[rgba(148,180,204,0.16)] rounded-2xl p-3.5 md:p-4 flex flex-col gap-3">
       {/* Map Switcher & Lens Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -97,8 +97,8 @@ export function WorldAndDomesticMap() {
             onClick={() => setMapMode("world")}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
               mapMode === "world"
-                ? "bg-amber-500 text-slate-950"
-                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                ? "bg-[#e7b85a] text-[#1a1407]"
+                : "bg-[#13273d] text-[#c7d8e8] hover:bg-slate-700"
             }`}
           >
             <Globe2 className="w-3.5 h-3.5" />
@@ -109,8 +109,8 @@ export function WorldAndDomesticMap() {
             onClick={() => setMapMode("domestic")}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
               mapMode === "domestic"
-                ? "bg-amber-500 text-slate-950"
-                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                ? "bg-[#e7b85a] text-[#1a1407]"
+                : "bg-[#13273d] text-[#c7d8e8] hover:bg-slate-700"
             }`}
           >
             <Landmark className="w-3.5 h-3.5" />
@@ -120,7 +120,7 @@ export function WorldAndDomesticMap() {
 
         {mapMode === "world" && (
           <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-slate-400">Lớp màu:</span>
+            <span className="text-[#93a8bc]">Lớp màu:</span>
             {(
               [
                 ["bloc", "Liên minh"],
@@ -134,8 +134,8 @@ export function WorldAndDomesticMap() {
                 onClick={() => setMapLens(key)}
                 className={`px-2.5 py-1 rounded-lg font-semibold ${
                   mapLens === key
-                    ? "bg-slate-700 text-amber-300 border border-amber-500/40"
-                    : "bg-slate-950 text-slate-400"
+                    ? "bg-slate-700 text-[#f3d489] border border-[#e7b85a]/40"
+                    : "bg-[#08131f] text-[#93a8bc]"
                 }`}
               >
                 {label}
@@ -147,7 +147,7 @@ export function WorldAndDomesticMap() {
 
       {/* SVG Map Canvas */}
       {mapMode === "world" ? (
-        <div className="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+        <div className="relative rounded-xl overflow-hidden bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
           <svg
             viewBox="0 0 1000 620"
             className="w-full h-auto max-h-[430px] select-none"
@@ -291,11 +291,11 @@ export function WorldAndDomesticMap() {
 
           {/* Selected Foreign Nation Quick Inspect Strip */}
           {selectedForeign && (
-            <div className="p-3 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="p-3 bg-[#0b1c2e]/92 border-t border-[rgba(148,180,204,0.16)] flex flex-wrap items-center justify-between gap-3 text-xs">
               <div>
-                <div className="font-bold text-sm text-amber-300">
+                <div className="font-bold text-sm text-[#f3d489]">
                   {selectedForeign.setup.name}{" "}
-                  <span className="text-slate-400 font-normal">
+                  <span className="text-[#93a8bc] font-normal">
                     (Thủ đô: {selectedForeign.setup.capital} •{" "}
                     {selectedForeign.setup.startingTrait})
                   </span>
@@ -307,20 +307,20 @@ export function WorldAndDomesticMap() {
                   const surpluses = COMMODITY_IDS.filter((c) => bal[c].net >= 3);
                   const deficits = COMMODITY_IDS.filter((c) => bal[c].net <= -3);
                   return (
-                    <div className="text-slate-300 mt-0.5 flex flex-wrap gap-x-4 gap-y-1">
+                    <div className="text-[#c7d8e8] mt-0.5 flex flex-wrap gap-x-4 gap-y-1">
                       <span>
                         Quan hệ: <b>{rel?.relation ?? 50}</b> • Căng thẳng:{" "}
                         <b
                           className={
                             (rel?.tension ?? 0) >= 45
-                              ? "text-red-400"
-                              : "text-slate-200"
+                              ? "text-[#ff8a8a]"
+                              : "text-[#dbe8f5]"
                           }
                         >
                           {rel?.tension ?? 0}
                         </b>
                       </span>
-                      <span className="text-emerald-400">
+                      <span className="text-[#7ee2a8]">
                         Dư xuất:{" "}
                         {surpluses.length > 0
                           ? surpluses
@@ -328,7 +328,7 @@ export function WorldAndDomesticMap() {
                               .join(", ")
                           : "Cân bằng"}
                       </span>
-                      <span className="text-amber-300">
+                      <span className="text-[#f3d489]">
                         Cần nhập:{" "}
                         {deficits.length > 0
                           ? deficits
@@ -343,7 +343,7 @@ export function WorldAndDomesticMap() {
               <button
                 type="button"
                 onClick={() => setActiveTab("trade")}
-                className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl btn-primary font-bold flex items-center gap-1.5"
               >
                 <ArrowRightLeft className="w-3.5 h-3.5" />
                 Giao Thương & Liên Minh
@@ -353,7 +353,7 @@ export function WorldAndDomesticMap() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="md:col-span-2 rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+          <div className="md:col-span-2 rounded-xl overflow-hidden bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
             <svg viewBox="0 0 600 440" className="w-full h-auto max-h-[380px]">
               <rect width="600" height="440" fill="#020617" />
               {regionsList.map((reg) => {
@@ -402,16 +402,16 @@ export function WorldAndDomesticMap() {
           </div>
 
           {activeRegion && (
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between text-xs space-y-3">
+            <div className="bg-[#08131f] border border-[rgba(148,180,204,0.16)] rounded-xl p-4 flex flex-col justify-between text-xs space-y-3">
               <div className="space-y-2">
-                <div className="text-sm font-bold text-amber-300">
+                <div className="text-sm font-bold text-[#f3d489]">
                   {activeRegion.name}
                 </div>
-                <p className="text-slate-400">{activeRegion.description}</p>
-                <div className="space-y-1 pt-1 text-slate-200">
+                <p className="text-[#93a8bc]">{activeRegion.description}</p>
+                <div className="space-y-1 pt-1 text-[#dbe8f5]">
                   <div>
                     Đặc sản chủ lực:{" "}
-                    <b className="text-amber-300">
+                    <b className="text-[#f3d489]">
                       {COMMODITY_LABELS_VI[activeRegion.specialty]}
                     </b>
                   </div>
@@ -426,8 +426,8 @@ export function WorldAndDomesticMap() {
                     <b
                       className={
                         activeRegion.discontent > 50
-                          ? "text-red-400"
-                          : "text-emerald-400"
+                          ? "text-[#ff8a8a]"
+                          : "text-[#7ee2a8]"
                       }
                     >
                       {activeRegion.discontent.toFixed(1)}%
@@ -439,18 +439,18 @@ export function WorldAndDomesticMap() {
                 </div>
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-slate-800">
+              <div className="space-y-2 pt-2 border-t border-[rgba(148,180,204,0.16)]">
                 <button
                   type="button"
                   onClick={() => queueRegionAction(activeRegion.id, "invest")}
-                  className="w-full py-2 px-3 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold text-left"
+                  className="w-full py-2 px-3 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-[#62d394]/35 text-[#a5f0c7] font-bold text-left"
                 >
                   + Đầu tư Hạ tầng (-10 tỷ • Tăng sản lượng & phát triển)
                 </button>
                 <button
                   type="button"
                   onClick={() => queueRegionAction(activeRegion.id, "pacify")}
-                  className="w-full py-2 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-left flex items-center gap-1.5"
+                  className="w-full py-2 px-3 rounded-lg bg-[#e7b85a]/18 hover:bg-[#e7b85a]/30 border border-[#e7b85a]/40 text-[#f3d489] font-bold text-left flex items-center gap-1.5"
                 >
                   <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                   Trấn áp Trật tự (-5 tỷ • +9% Kiểm soát)
@@ -458,7 +458,7 @@ export function WorldAndDomesticMap() {
                 <button
                   type="button"
                   onClick={() => queueRegionAction(activeRegion.id, "autonomy")}
-                  className="w-full py-2 px-3 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold text-left"
+                  className="w-full py-2 px-3 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-[#9be1ff] font-bold text-left"
                 >
                   Trao Tự trị Kinh tế (-6 Vốn CT • Giảm mạnh bất mãn)
                 </button>

@@ -43,7 +43,7 @@ export function FlagBadge({
 
   return (
     <div
-      className={`${dims} relative overflow-hidden rounded border border-slate-600 shadow-sm shrink-0 flex items-center justify-center`}
+      className={`${dims} relative overflow-hidden rounded border border-[rgba(148,180,204,0.35)] shadow-sm shrink-0 flex items-center justify-center`}
     >
       {flag.layout === "horizontal" ? (
         <div className="absolute inset-0 flex flex-col">
@@ -64,7 +64,7 @@ export function FlagBadge({
         />
       )}
       {emblemChar && (
-        <span className="relative z-10 text-xs font-bold text-amber-300 drop-shadow">
+        <span className="relative z-10 text-xs font-bold text-[#f3d489] drop-shadow">
           {emblemChar}
         </span>
       )}
@@ -147,17 +147,17 @@ export function HomeAndLobby() {
   if (mode === "online-lobby" && world && onlineRoomMeta) {
     const myNation = world.nations[myNationId];
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8">
+      <div className="min-h-screen text-[var(--text)] p-4 md:p-8">
         <div className="max-w-6xl mx-auto space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/90 border border-amber-500/40 rounded-2xl p-5 shadow-xl">
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0b1c2e]/86 border border-[#e7b85a]/40 rounded-2xl p-5 shadow-xl">
             <div>
-              <p className="text-xs uppercase tracking-widest text-amber-400 font-semibold">
+              <p className="text-xs uppercase tracking-widest text-[#f0c86a] font-semibold">
                 Sảnh Chờ Đa Quốc Gia ({Object.keys(world.nations).length} Nước • Năm{" "}
                 {world.calendar.year}, Quý {world.calendar.quarter})
               </p>
               <h1 className="text-2xl md:text-3xl font-bold mt-1 flex items-center gap-3">
                 Mã Phòng:{" "}
-                <span className="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300 font-mono tracking-widest">
+                <span className="px-3 py-1 rounded-lg bg-[#e7b85a]/18 border border-[#f0c86a] text-[#f3d489] font-mono tracking-widest">
                   {onlineRoomMeta.roomCode}
                 </span>
               </h1>
@@ -165,14 +165,14 @@ export function HomeAndLobby() {
             <div className="flex items-center gap-3">
               <button
                 onClick={resetToMenu}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium"
+                className="px-4 py-2.5 rounded-xl bg-[#13273d] hover:bg-slate-700 text-[#dbe8f5] text-sm font-medium"
               >
                 Rời Phòng
               </button>
               {isOnlineHost && (
                 <button
                   onClick={startOnlineMatch}
-                  className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20"
+                  className="px-6 py-2.5 rounded-xl btn-primary font-bold text-sm flex items-center gap-2 shadow-lg shadow-[0_10px_30px_rgba(231,184,90,0.2)]"
                 >
                   <Play className="w-4 h-4" />
                   Bắt Đầu Thế Giới
@@ -182,14 +182,14 @@ export function HomeAndLobby() {
           </div>
 
           {errorBannerVi && (
-            <div className="p-3 rounded-xl bg-red-950/80 border border-red-500/50 text-red-200 text-sm">
+            <div className="p-3 rounded-xl bg-[#3a1218]/82 border border-[#f06a6a]/45 text-[#ffd6d6] text-sm">
               {errorBannerVi}
             </div>
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <h2 className="text-lg font-bold text-amber-300 flex items-center gap-2">
+            <div className="lg:col-span-2 bg-[#0b1c2e]/78 border border-[rgba(148,180,204,0.16)] rounded-2xl p-5 space-y-4">
+              <h2 className="text-lg font-bold text-[#f3d489] flex items-center gap-2">
                 <Globe2 className="w-5 h-5" />
                 Chọn Quốc Gia Trên Bản Đồ ({onlineRoomMeta.seats.length}/
                 {Object.keys(world.nations).length} Người chơi — Còn lại do AI điều khiển)
@@ -203,10 +203,10 @@ export function HomeAndLobby() {
                       key={n.id}
                       className={`p-3.5 rounded-xl border transition ${
                         isMine
-                          ? "bg-amber-500/15 border-amber-400"
+                          ? "bg-[#e7b85a]/12 border-[#f0c86a]"
                           : seat
-                            ? "bg-slate-800/70 border-slate-700"
-                            : "bg-slate-900 border-slate-800 hover:border-slate-600"
+                            ? "bg-[#13273d]/72 border-[rgba(148,180,204,0.24)]"
+                            : "bg-[#0b1c2e] border-[rgba(148,180,204,0.16)] hover:border-[rgba(148,180,204,0.35)]"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -214,29 +214,29 @@ export function HomeAndLobby() {
                           <FlagBadge flag={n.setup.flag} />
                           <div>
                             <div className="font-bold text-sm">{n.setup.name}</div>
-                            <div className="text-xs text-slate-400">
+                            <div className="text-xs text-[#93a8bc]">
                               Thủ đô: {n.setup.capital} • GDP {n.macro.gdp} tỷ
                             </div>
                           </div>
                         </div>
                         {isMine ? (
-                          <span className="text-xs px-2 py-1 rounded bg-amber-500 text-slate-950 font-bold">
+                          <span className="text-xs px-2 py-1 rounded bg-[#e7b85a] text-[#1a1407] font-bold">
                             Của bạn
                           </span>
                         ) : seat ? (
-                          <span className="text-xs px-2 py-1 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                          <span className="text-xs px-2 py-1 rounded bg-[#4ea1ff]/15 text-[#9bc8ff] border border-[#4ea1ff]/30">
                             {seat.displayName}
                           </span>
                         ) : (
                           <button
                             onClick={() => selectOnlineSeat(n.id)}
-                            className="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700"
+                            className="text-xs px-2.5 py-1 rounded bg-[#13273d] hover:bg-slate-700 text-[#f3d489] border border-[rgba(148,180,204,0.24)]"
                           >
                             Chọn nước này
                           </button>
                         )}
                       </div>
-                      <p className="text-xs text-slate-400 mt-2">{n.setup.startingTrait}</p>
+                      <p className="text-xs text-[#93a8bc] mt-2">{n.setup.startingTrait}</p>
                     </div>
                   );
                 })}
@@ -244,13 +244,13 @@ export function HomeAndLobby() {
             </div>
 
             {myNation && (
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
-                <h2 className="text-lg font-bold text-amber-300">
+              <div className="bg-[#0b1c2e]/78 border border-[rgba(148,180,204,0.16)] rounded-2xl p-5 space-y-4">
+                <h2 className="text-lg font-bold text-[#f3d489]">
                   Tùy Chỉnh Quốc Gia Của Bạn
                 </h2>
                 <div className="space-y-3 text-sm">
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#93a8bc] mb-1">
                       Tên Quốc gia
                     </label>
                     <input
@@ -258,11 +258,11 @@ export function HomeAndLobby() {
                       onChange={(e) =>
                         customizeOnlineNation({ name: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#93a8bc] mb-1">
                       Thủ đô
                     </label>
                     <input
@@ -270,11 +270,11 @@ export function HomeAndLobby() {
                       onChange={(e) =>
                         customizeOnlineNation({ capital: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#93a8bc] mb-1">
                       Chế độ Chính trị
                     </label>
                     <select
@@ -284,7 +284,7 @@ export function HomeAndLobby() {
                           regime: e.target.value as RegimeType,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                     >
                       <option value="presidential">Tổng thống chế (Bầu cử 4 năm)</option>
                       <option value="parliamentary">Đại nghị chế (Bầu cử 4 năm)</option>
@@ -292,7 +292,7 @@ export function HomeAndLobby() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#93a8bc] mb-1">
                       Khát vọng Chiến thắng
                     </label>
                     <select
@@ -302,7 +302,7 @@ export function HomeAndLobby() {
                           victoryGoal: e.target.value as VictoryGoalId,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                     >
                       {Object.entries(VICTORY_GOAL_LABELS_VI).map(([gid, info]) => (
                         <option key={gid} value={gid}>
@@ -310,7 +310,7 @@ export function HomeAndLobby() {
                         </option>
                       ))}
                     </select>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-[#93a8bc] mt-1">
                       {VICTORY_GOAL_LABELS_VI[myNation.setup.victoryGoal].summary}
                     </p>
                   </div>
@@ -326,30 +326,45 @@ export function HomeAndLobby() {
   const activeTemplates = NATION_TEMPLATES.slice(0, nationCount);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100 p-4 md:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
-              Mô phỏng Chính trị • Xuất nhập khẩu • Liên minh 6–10 Quốc gia
+    <div className="min-h-screen px-4 md:px-8 py-6 md:py-10 text-[#eef6ff]">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <header className="panel rounded-2xl p-5 md:p-7 relative overflow-hidden anim-rise">
+          <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#4fd1c5]/10 blur-2xl pointer-events-none" />
+          <div className="absolute right-20 -bottom-20 w-72 h-72 rounded-full bg-[#e7b85a]/10 blur-2xl pointer-events-none" />
+          <div className="relative flex flex-wrap items-start justify-between gap-5">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#e7b85a]/10 border border-[#e7b85a]/30 text-[#f3d489] text-[11px] font-bold tracking-[0.08em] uppercase mb-3">
+                <Sparkles className="w-3.5 h-3.5" />
+                Mô phỏng chính trị • Kinh tế • Ngoại giao • 6-10 quốc gia
+              </div>
+              <p className="text-[#93a8bc] text-xs md:text-sm font-semibold tracking-[0.18em] uppercase mb-2 font-display">Grand Strategy Simulation</p>
+              <h1 className="font-display text-4xl md:text-6xl font-bold leading-[0.95] tracking-tight text-[#f4f8fc]">
+                ĐẠI CHIẾN LƯỢC
+                <span className="block text-[#f0c86a] mt-1">QUỐC GIA TRANH BÁ</span>
+              </h1>
+              <p className="mt-4 text-sm md:text-base text-[#b9cbdb] max-w-2xl leading-relaxed">
+                Điều hành quốc gia theo từng quý: cân bằng ngân sách, thương mại, liên minh và ổn định nội bộ. Mỗi quyết định đều đẩy thế giới sang một hướng khác.
+              </p>
             </div>
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
-              ĐẠI CHIẾN LƯỢC:{" "}
-              <span className="text-amber-400">QUỐC GIA TRANH BÁ</span>
-            </h1>
+            <div className="flex flex-col items-start md:items-end gap-3">
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="panel-soft rounded-xl px-3 py-2 min-w-[84px]"><div className="font-display text-xl font-bold text-[#f3d489]">6-10</div><div className="text-[10px] uppercase tracking-wider text-[#93a8bc]">Quốc gia</div></div>
+                <div className="panel-soft rounded-xl px-3 py-2 min-w-[84px]"><div className="font-display text-xl font-bold text-[#7ee2a8]">5</div><div className="text-[10px] uppercase tracking-wider text-[#93a8bc]">Hàng hóa</div></div>
+                <div className="panel-soft rounded-xl px-3 py-2 min-w-[84px]"><div className="font-display text-xl font-bold text-[#9bc8ff]">AI</div><div className="text-[10px] uppercase tracking-wider text-[#93a8bc]">Đối thủ</div></div>
+              </div>
+              <button
+                onClick={() => setShowSaveModal(true)}
+                className="btn-secondary px-4 py-2.5 rounded-xl text-[#f3d489] font-semibold text-sm flex items-center gap-2"
+              >
+                <FolderOpen className="w-4 h-4" />
+                Nạp lưu trữ / File JSON
+              </button>
+            </div>
           </div>
-          <button
-            onClick={() => setShowSaveModal(true)}
-            className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-semibold text-sm flex items-center gap-2"
-          >
-            <FolderOpen className="w-4 h-4" />
-            Nạp Lưu Trữ / File JSON
-          </button>
         </header>
 
         {errorBannerVi && (
-          <div className="p-3.5 rounded-xl bg-red-950/80 border border-red-500/50 text-red-200 text-sm">
+          <div className="p-3.5 rounded-xl bg-[#3a1218]/82 border border-[#f06a6a]/45 text-[#ffd6d6] text-sm">
             {errorBannerVi}
           </div>
         )}
@@ -359,8 +374,8 @@ export function HomeAndLobby() {
             onClick={() => setMenuSection("single")}
             className={`px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition ${
               menuSection === "single"
-                ? "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20"
-                : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"
+                ? "bg-[#e7b85a] text-[#1a1407] shadow-lg shadow-[0_10px_30px_rgba(231,184,90,0.2)]"
+                : "bg-[#0b1c2e] text-[#c7d8e8] border border-[rgba(148,180,204,0.16)] hover:bg-[#13273d]"
             }`}
           >
             <Shield className="w-4 h-4" />
@@ -370,8 +385,8 @@ export function HomeAndLobby() {
             onClick={() => setMenuSection("online")}
             className={`px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition ${
               menuSection === "online"
-                ? "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20"
-                : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"
+                ? "bg-[#e7b85a] text-[#1a1407] shadow-lg shadow-[0_10px_30px_rgba(231,184,90,0.2)]"
+                : "bg-[#0b1c2e] text-[#c7d8e8] border border-[rgba(148,180,204,0.16)] hover:bg-[#13273d]"
             }`}
           >
             <Users className="w-4 h-4" />
@@ -381,13 +396,13 @@ export function HomeAndLobby() {
 
         {menuSection === "single" ? (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div className="lg:col-span-2 bg-[#0b1c2e]/78 border border-[rgba(148,180,204,0.16)] rounded-2xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg font-bold text-amber-300">
+                <h2 className="text-lg font-bold text-[#f3d489]">
                   1. Chọn Quy Mô Thế Giới & Quốc Gia Khởi Đầu
                 </h2>
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-slate-400">Số nước:</span>
+                  <span className="text-[#93a8bc]">Số nước:</span>
                   {([6, 8, 10] as const).map((cnt) => (
                     <button
                       key={cnt}
@@ -403,22 +418,22 @@ export function HomeAndLobby() {
                       }}
                       className={`px-3 py-1.5 rounded-lg font-bold ${
                         nationCount === cnt
-                          ? "bg-amber-500 text-slate-950"
-                          : "bg-slate-800 text-slate-300"
+                          ? "bg-[#e7b85a] text-[#1a1407]"
+                          : "bg-[#13273d] text-[#c7d8e8]"
                       }`}
                     >
                       {cnt} Nước
                     </button>
                   ))}
-                  <span className="text-slate-400 ml-2">Thời lượng:</span>
+                  <span className="text-[#93a8bc] ml-2">Thời lượng:</span>
                   {([16, 32] as const).map((turns) => (
                     <button
                       key={turns}
                       onClick={() => setMaxTurns(turns)}
                       className={`px-3 py-1.5 rounded-lg font-bold ${
                         maxTurns === turns
-                          ? "bg-amber-500 text-slate-950"
-                          : "bg-slate-800 text-slate-300"
+                          ? "bg-[#e7b85a] text-[#1a1407]"
+                          : "bg-[#13273d] text-[#c7d8e8]"
                       }`}
                     >
                       {turns} Quý ({turns / 4} Năm)
@@ -437,22 +452,22 @@ export function HomeAndLobby() {
                       onClick={() => handleSelectTemplate(item.id)}
                       className={`text-left p-3.5 rounded-xl border transition ${
                         active
-                          ? "bg-amber-500/15 border-amber-400 shadow-md"
-                          : "bg-slate-950/70 border-slate-800 hover:border-slate-600"
+                          ? "bg-[#e7b85a]/12 border-[#f0c86a] shadow-md"
+                          : "bg-[#07131f]/65 border-[rgba(148,180,204,0.16)] hover:border-[rgba(148,180,204,0.35)]"
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <FlagBadge flag={item.flag} />
                         <div>
-                          <div className="font-bold text-sm text-white">
+                          <div className="font-bold text-sm text-[#f4f8fc]">
                             {item.name}
                           </div>
-                          <div className="text-xs text-amber-300/90">
+                          <div className="text-xs text-[#f0c86a]/90">
                             {item.startingTrait}
                           </div>
                         </div>
                       </div>
-                      <p className="text-xs text-slate-400 mt-2 line-clamp-2">
+                      <p className="text-xs text-[#93a8bc] mt-2 line-clamp-2">
                         {item.traitSummaryVi}
                       </p>
                     </button>
@@ -461,50 +476,50 @@ export function HomeAndLobby() {
               </div>
             </div>
 
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div className="bg-[#0b1c2e]/78 border border-[rgba(148,180,204,0.16)] rounded-2xl p-5 flex flex-col justify-between space-y-4">
               <div className="space-y-3.5 text-sm">
-                <h2 className="text-lg font-bold text-amber-300">
+                <h2 className="text-lg font-bold text-[#f3d489]">
                   2. Hiến Pháp & Cờ Quốc Gia
                 </h2>
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
                   <FlagBadge
                     flag={{ ...tpl.flag, emblem: flagEmblem }}
                     size="lg"
                   />
                   <div>
                     <div className="font-bold">{customName}</div>
-                    <div className="text-xs text-slate-400">
+                    <div className="text-xs text-[#93a8bc]">
                       Thủ đô: {customCapital}
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label className="block text-xs text-[#93a8bc] mb-1">
                     Tên Quốc gia
                   </label>
                   <input
                     aria-label="Tên Quốc gia"
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                    className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#93a8bc] mb-1">
                       Thủ đô
                     </label>
                     <input
                       aria-label="Thủ đô"
                       value={customCapital}
                       onChange={(e) => setCustomCapital(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#93a8bc] mb-1">
                       Biểu tượng Cờ
                     </label>
                     <select
@@ -512,7 +527,7 @@ export function HomeAndLobby() {
                       onChange={(e) =>
                         setFlagEmblem(e.target.value as FlagConfig["emblem"])
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                     >
                       <option value="star">Ngôi sao ★</option>
                       <option value="lotus">Hoa sen ❀</option>
@@ -525,7 +540,7 @@ export function HomeAndLobby() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#93a8bc] mb-1">
                       Chế độ
                     </label>
                     <select
@@ -533,7 +548,7 @@ export function HomeAndLobby() {
                       onChange={(e) =>
                         setCustomRegime(e.target.value as RegimeType)
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                     >
                       <option value="oneParty">Đơn đảng</option>
                       <option value="presidential">Tổng thống</option>
@@ -541,7 +556,7 @@ export function HomeAndLobby() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#93a8bc] mb-1">
                       Cấu trúc
                     </label>
                     <select
@@ -549,7 +564,7 @@ export function HomeAndLobby() {
                       onChange={(e) =>
                         setCustomStructure(e.target.value as StateStructure)
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                     >
                       <option value="unitary">Đơn nhất</option>
                       <option value="federal">Liên bang</option>
@@ -558,7 +573,7 @@ export function HomeAndLobby() {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label className="block text-xs text-[#93a8bc] mb-1">
                     Khát vọng Chiến thắng
                   </label>
                   <select
@@ -566,7 +581,7 @@ export function HomeAndLobby() {
                     onChange={(e) =>
                       setCustomGoal(e.target.value as VictoryGoalId)
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                    className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                   >
                     {Object.entries(VICTORY_GOAL_LABELS_VI).map(([gid, info]) => (
                       <option key={gid} value={gid}>
@@ -574,7 +589,7 @@ export function HomeAndLobby() {
                       </option>
                     ))}
                   </select>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-[#93a8bc] mt-1">
                     {VICTORY_GOAL_LABELS_VI[customGoal].summary}
                   </p>
                 </div>
@@ -597,7 +612,7 @@ export function HomeAndLobby() {
                     },
                   })
                 }
-                className="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-base flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25"
+                className="w-full py-3.5 rounded-xl btn-primary font-extrabold text-base flex items-center justify-center gap-2 shadow-lg shadow-[0_10px_30px_rgba(231,184,90,0.25)]"
               >
                 <Play className="w-5 h-5" />
                 Khởi Động Nhiệm Kỳ Mới
@@ -606,24 +621,24 @@ export function HomeAndLobby() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
-              <h2 className="text-xl font-bold text-amber-300">
+            <div className="bg-[#0b1c2e]/78 border border-[rgba(148,180,204,0.16)] rounded-2xl p-6 space-y-4">
+              <h2 className="text-xl font-bold text-[#f3d489]">
                 Tạo Phòng Đa Quốc Gia Mới (Host)
               </h2>
               <div className="space-y-3 text-sm">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label className="block text-xs text-[#93a8bc] mb-1">
                     Danh xưng Nguyên thủ của bạn
                   </label>
                   <input
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                    className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                   />
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#93a8bc] mb-1">
                       Số quốc gia
                     </label>
                     <select
@@ -631,7 +646,7 @@ export function HomeAndLobby() {
                       onChange={(e) =>
                         setNationCount(Number(e.target.value) as 6 | 8 | 10)
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                     >
                       <option value={6}>6 Quốc gia</option>
                       <option value={8}>8 Quốc gia</option>
@@ -639,7 +654,7 @@ export function HomeAndLobby() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#93a8bc] mb-1">
                       Số lượt
                     </label>
                     <select
@@ -647,14 +662,14 @@ export function HomeAndLobby() {
                       onChange={(e) =>
                         setMaxTurns(Number(e.target.value) as 16 | 32)
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                     >
                       <option value={16}>16 Quý (4 Năm)</option>
                       <option value={32}>32 Quý (8 Năm)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">
+                    <label className="block text-xs text-[#93a8bc] mb-1">
                       Đồng hồ lượt
                     </label>
                     <select
@@ -662,7 +677,7 @@ export function HomeAndLobby() {
                       onChange={(e) =>
                         setTurnTimerSeconds(Number(e.target.value))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                     >
                       <option value={90}>90 giây</option>
                       <option value={120}>120 giây</option>
@@ -681,13 +696,13 @@ export function HomeAndLobby() {
                       turnTimerSeconds,
                     })
                   }
-                  className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold"
+                  className="w-full py-3 rounded-xl btn-primary font-extrabold"
                 >
                   Mở Phòng Online Mới
                 </button>
 
-                <div className="pt-3 border-t border-slate-800">
-                  <label className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-semibold cursor-pointer">
+                <div className="pt-3 border-t border-[rgba(148,180,204,0.16)]">
+                  <label className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-[#13273d] hover:bg-slate-700 border border-[rgba(148,180,204,0.24)] text-[#f3d489] font-semibold cursor-pointer">
                     <Upload className="w-4 h-4" />
                     Khôi Phục Phòng Từ Tệp Lưu (.json)
                     <input
@@ -701,23 +716,23 @@ export function HomeAndLobby() {
               </div>
             </div>
 
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
-              <h2 className="text-xl font-bold text-amber-300">
+            <div className="bg-[#0b1c2e]/78 border border-[rgba(148,180,204,0.16)] rounded-2xl p-6 space-y-4">
+              <h2 className="text-xl font-bold text-[#f3d489]">
                 Tham Gia Phòng Bằng Mã 6 Ký Tự
               </h2>
               <div className="space-y-3 text-sm">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label className="block text-xs text-[#93a8bc] mb-1">
                     Danh xưng Nguyên thủ
                   </label>
                   <input
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700"
+                    className="w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">
+                  <label className="block text-xs text-[#93a8bc] mb-1">
                     Mã Phòng (Ví dụ: DV8899)
                   </label>
                   <input
@@ -725,7 +740,7 @@ export function HomeAndLobby() {
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                     placeholder="NHẬP MÃ 6 KÝ TỰ"
                     maxLength={6}
-                    className="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 font-mono text-lg tracking-widest uppercase text-amber-300"
+                    className="w-full px-3 py-2.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)] font-mono text-lg tracking-widest uppercase text-[#f3d489]"
                   />
                 </div>
                 <button
@@ -736,7 +751,7 @@ export function HomeAndLobby() {
                       displayName,
                     })
                   }
-                  className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-extrabold"
+                  className="w-full py-3 rounded-xl bg-[#2f6ea6] hover:bg-[#3a82c2] disabled:opacity-40 text-[#f4f8fc] font-extrabold"
                 >
                   Vào Phòng Ngay
                 </button>
@@ -754,18 +769,18 @@ export function HomeAndLobby() {
                           reconnectToken: savedSess.reconnectToken,
                         })
                       }
-                      className="w-full py-2.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 font-bold text-xs"
+                      className="w-full py-2.5 rounded-xl bg-[#2f8f62]/25 hover:bg-[#39a774]/35 border border-[#62d394]/35 text-[#a5f0c7] font-bold text-xs"
                     >
                       Kết nối lại Phòng vừa chơi ({savedSess.roomCode})
                     </button>
                   );
                 })()}
 
-                <div className="pt-3 border-t border-slate-800">
+                <div className="pt-3 border-t border-[rgba(148,180,204,0.16)]">
                   <button
                     type="button"
                     onClick={() => setShowAdvancedServer(!showAdvancedServer)}
-                    className="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1.5"
+                    className="text-xs text-[#93a8bc] hover:text-[#dbe8f5] flex items-center gap-1.5"
                   >
                     <Server className="w-3.5 h-3.5" />
                     Địa chỉ Máy chủ Tùy chỉnh (Nâng cao)
@@ -775,7 +790,7 @@ export function HomeAndLobby() {
                       value={customServerUrl}
                       onChange={(e) => setCustomServerUrl(e.target.value)}
                       placeholder="Mặc định tự nhận diện (hoặc nhập wss://ten-mien.com)"
-                      className="mt-2 w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"
+                      className="mt-2 w-full px-3 py-2 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.24)] text-xs"
                     />
                   )}
                 </div>

@@ -132,9 +132,9 @@ export function GovernanceTabs() {
   ];
 
   return (
-    <section className="bg-slate-900/90 border border-slate-800 rounded-2xl flex flex-col overflow-hidden">
+    <section className="bg-[#0b1c2e]/86 border border-[rgba(148,180,204,0.16)] rounded-2xl flex flex-col overflow-hidden">
       {/* Tab Header */}
-      <div className="flex overflow-x-auto border-b border-slate-800 bg-slate-950/60 px-2 pt-2 gap-1">
+      <div className="flex overflow-x-auto border-b border-[rgba(148,180,204,0.16)] bg-[#08131f]/60 px-2 pt-2 gap-1">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -143,14 +143,14 @@ export function GovernanceTabs() {
             onClick={() => setActiveTab(t.id)}
             className={`px-3.5 py-2.5 rounded-t-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition ${
               activeTab === t.id
-                ? "bg-slate-900 text-amber-300 border-t border-x border-slate-700"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-[#0b1c2e] text-[#f3d489] border-t border-x border-[rgba(148,180,204,0.24)]"
+                : "text-[#93a8bc] hover:text-[#dbe8f5]"
             }`}
           >
             {t.icon}
             {t.label}
             {t.id === "trade" && myIncomingProposals.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold">
+              <span className="px-1.5 py-0.2 rounded-full bg-[#e7b85a] text-[#1a1407] text-[10px] font-extrabold">
                 {myIncomingProposals.length}
               </span>
             )}
@@ -162,40 +162,40 @@ export function GovernanceTabs() {
       <div className="p-4 space-y-4 overflow-y-auto max-h-[620px] text-xs">
         {activeTab === "overview" && (
           <div className="space-y-4">
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
+            <div className="p-3.5 rounded-xl bg-[#08131f] border border-[#e7b85a]/30 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[11px] uppercase tracking-wider text-amber-400 font-bold">
+                <div className="text-[11px] uppercase tracking-wider text-[#f0c86a] font-bold">
                   Khát vọng Quốc gia: {VICTORY_GOAL_LABELS_VI[me.setup.victoryGoal].title}
                 </div>
-                <p className="text-slate-300 mt-0.5">
+                <p className="text-[#c7d8e8] mt-0.5">
                   {VICTORY_GOAL_LABELS_VI[me.setup.victoryGoal].summary}
                 </p>
               </div>
               <div className="text-right">
-                <div className="text-lg font-extrabold text-amber-300">
+                <div className="text-lg font-extrabold text-[#f3d489]">
                   Hạng #{myRank}/{rankedNations.length}
                 </div>
-                <div className="text-slate-400">{me.macro.nationalScore}/1000 điểm</div>
+                <div className="text-[#93a8bc]">{me.macro.nationalScore}/1000 điểm</div>
               </div>
             </div>
 
             {/* Core Pillars Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {[
-                ["Pháp quyền", `${me.core.ruleOfLaw.toFixed(1)}/100`, "text-sky-300"],
-                ["Tham nhũng", `${me.macro.corruption.toFixed(1)}%`, "text-amber-300"],
+                ["Pháp quyền", `${me.core.ruleOfLaw.toFixed(1)}/100`, "text-[#9be1ff]"],
+                ["Tham nhũng", `${me.macro.corruption.toFixed(1)}%`, "text-[#f3d489]"],
                 ["Lạm phát", `${me.macro.inflation.toFixed(2)}%`, "text-rose-300"],
-                ["Nợ công", `${me.macro.publicDebt.toFixed(0)} tỷ (${me.macro.creditRating})`, "text-slate-200"],
-                ["Chủ quyền", `${me.core.territory.toFixed(0)}/100`, "text-emerald-300"],
+                ["Nợ công", `${me.macro.publicDebt.toFixed(0)} tỷ (${me.macro.creditRating})`, "text-[#dbe8f5]"],
+                ["Chủ quyền", `${me.core.territory.toFixed(0)}/100`, "text-[#a5f0c7]"],
                 ["Ngoại giao", `${me.core.diplomacy.toFixed(0)}/100`, "text-indigo-300"],
-                ["Quân lực", `${me.security.combatPower.toFixed(0)}/100`, "text-red-300"],
-                ["Công nghệ & Kỳ lân", `${me.industrial.coreTech.toFixed(0)} (${me.industrial.unicorns} 🦄)`, "text-purple-300"],
+                ["Quân lực", `${me.security.combatPower.toFixed(0)}/100`, "text-[#ffb0b0]"],
+                ["Công nghệ & Kỳ lân", `${me.industrial.coreTech.toFixed(0)} (${me.industrial.unicorns} 🦄)`, "text-[#d2caff]"],
               ].map(([label, val, col]) => (
                 <div
                   key={label}
-                  className="p-2.5 rounded-xl bg-slate-950 border border-slate-800"
+                  className="p-2.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)]"
                 >
-                  <div className="text-slate-400 text-[11px]">{label}</div>
+                  <div className="text-[#93a8bc] text-[11px]">{label}</div>
                   <div className={`font-bold text-sm mt-0.5 ${col}`}>{val}</div>
                 </div>
               ))}
@@ -203,8 +203,8 @@ export function GovernanceTabs() {
 
             {/* GDP Trend Sparkline */}
             {me.history.length > 1 && (
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                <div className="font-bold text-slate-300 mb-2">
+              <div className="p-3 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
+                <div className="font-bold text-[#c7d8e8] mb-2">
                   Biểu đồ Tăng trưởng GDP Qua Các Quý
                 </div>
                 <svg viewBox="0 0 320 70" className="w-full h-16">
@@ -235,19 +235,19 @@ export function GovernanceTabs() {
 
             {/* Chronicle Log */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                <div className="font-bold text-amber-300">Biên niên sử Quốc gia</div>
+              <div className="p-3 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-1.5">
+                <div className="font-bold text-[#f3d489]">Biên niên sử Quốc gia</div>
                 {me.log.slice(0, 6).map((entry, idx) => (
-                  <div key={idx} className="text-slate-300">
-                    <span className="text-slate-500">[L{entry.turn}]</span> {entry.text}
+                  <div key={idx} className="text-[#c7d8e8]">
+                    <span className="text-[#7f95aa]">[L{entry.turn}]</span> {entry.text}
                   </div>
                 ))}
               </div>
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                <div className="font-bold text-sky-300">Biến động Khu vực</div>
+              <div className="p-3 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-1.5">
+                <div className="font-bold text-[#9be1ff]">Biến động Khu vực</div>
                 {world.globalLog.slice(0, 6).map((entry, idx) => (
-                  <div key={idx} className="text-slate-300">
-                    <span className="text-slate-500">[L{entry.turn}]</span> {entry.text}
+                  <div key={idx} className="text-[#c7d8e8]">
+                    <span className="text-[#7f95aa]">[L{entry.turn}]</span> {entry.text}
                   </div>
                 ))}
               </div>
@@ -258,8 +258,8 @@ export function GovernanceTabs() {
         {activeTab === "economy" && (
           <div className="space-y-4">
             {/* 5-Commodity Balance */}
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
-              <div className="font-bold text-amber-300 text-sm">
+            <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-2.5">
+              <div className="font-bold text-[#f3d489] text-sm">
                 Cung - Cầu 5 Nhóm Hàng Chiến Lược Nội Địa
               </div>
               <div className="space-y-2">
@@ -269,27 +269,27 @@ export function GovernanceTabs() {
                   return (
                     <div
                       key={cid}
-                      className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-slate-900/90 border border-slate-800"
+                      className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-[#0b1c2e]/86 border border-[rgba(148,180,204,0.16)]"
                     >
-                      <span className="font-semibold text-slate-200">
+                      <span className="font-semibold text-[#dbe8f5]">
                         {COMMODITY_LABELS_VI[cid]}
                       </span>
                       <div className="flex items-center gap-3">
-                        <span className="text-slate-400">
-                          Cung <b className="text-white">{b.supply}</b> / Cầu{" "}
-                          <b className="text-white">{b.demand}</b>
+                        <span className="text-[#93a8bc]">
+                          Cung <b className="text-[#f4f8fc]">{b.supply}</b> / Cầu{" "}
+                          <b className="text-[#f4f8fc]">{b.demand}</b>
                         </span>
                         <span
                           className={`font-bold px-2 py-0.5 rounded ${
                             b.net >= 0
-                              ? "bg-emerald-500/15 text-emerald-300"
-                              : "bg-amber-500/15 text-amber-300"
+                              ? "bg-emerald-500/15 text-[#a5f0c7]"
+                              : "bg-[#e7b85a]/12 text-[#f3d489]"
                           }`}
                         >
                           {b.net >= 0 ? `Dư +${b.net}` : `Thiếu ${b.net}`}
                         </span>
                         {comm.shortage > 0 && (
-                          <span className="text-red-400 font-bold">
+                          <span className="text-[#ff8a8a] font-bold">
                             Đứt gãy: -{comm.shortage}
                           </span>
                         )}
@@ -301,8 +301,8 @@ export function GovernanceTabs() {
             </div>
 
             {/* Taxes */}
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-              <div className="font-bold text-amber-300 text-sm">
+            <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-3">
+              <div className="font-bold text-[#f3d489] text-sm">
                 Thuế Suất Quốc Gia & Lãi Suất Điều Hành
               </div>
               {(
@@ -315,8 +315,8 @@ export function GovernanceTabs() {
               ).map(([key, label, min, max, step, val]) => (
                 <div key={key} className="space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-slate-300">{label}</span>
-                    <span className="font-bold text-amber-300">
+                    <span className="text-[#c7d8e8]">{label}</span>
+                    <span className="font-bold text-[#f3d489]">
                       {Math.round(val * 100)}%
                     </span>
                   </div>
@@ -336,10 +336,10 @@ export function GovernanceTabs() {
                 </div>
               ))}
 
-              <div className="space-y-1 pt-2 border-t border-slate-800">
+              <div className="space-y-1 pt-2 border-t border-[rgba(148,180,204,0.16)]">
                 <div className="flex justify-between">
-                  <span className="text-slate-300">Lãi suất Ngân hàng Trung ương</span>
-                  <span className="font-bold text-sky-300">
+                  <span className="text-[#c7d8e8]">Lãi suất Ngân hàng Trung ương</span>
+                  <span className="font-bold text-[#9be1ff]">
                     {(interestRate * 100).toFixed(1)}%
                   </span>
                 </div>
@@ -359,8 +359,8 @@ export function GovernanceTabs() {
 
             {/* Ministry Budgets & Programs */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
-                <div className="font-bold text-amber-300">Phân Bổ Ngân Sách 5 Bộ</div>
+              <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-2.5">
+                <div className="font-bold text-[#f3d489]">Phân Bổ Ngân Sách 5 Bộ</div>
                 {(
                   [
                     ["finance", "Bộ Tài chính"],
@@ -392,8 +392,8 @@ export function GovernanceTabs() {
                 ))}
               </div>
 
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
-                <div className="font-bold text-emerald-300">
+              <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-2.5">
+                <div className="font-bold text-[#a5f0c7]">
                   Chương Trình Đầu Tư Tương Lai & Kỳ Lân
                 </div>
                 {(
@@ -426,8 +426,8 @@ export function GovernanceTabs() {
                   </div>
                 ))}
 
-                <div className="pt-2 border-t border-slate-800">
-                  <div className="text-slate-400 mb-1">
+                <div className="pt-2 border-t border-[rgba(148,180,204,0.16)]">
+                  <div className="text-[#93a8bc] mb-1">
                     Tập đoàn Kỳ lân ({me.industrial.unicorns}):
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -450,8 +450,8 @@ export function GovernanceTabs() {
           <div className="space-y-4">
             {/* Incoming Proposals */}
             {myIncomingProposals.length > 0 && (
-              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400 space-y-2">
-                <div className="font-bold text-amber-300 text-sm">
+              <div className="p-3.5 rounded-xl bg-[#e7b85a]/10 border border-[#f0c86a] space-y-2">
+                <div className="font-bold text-[#f3d489] text-sm">
                   Công Hàm Đề Nghị Đang Chờ Phê Duyệt ({myIncomingProposals.length})
                 </div>
                 {myIncomingProposals.map((p) => {
@@ -459,11 +459,11 @@ export function GovernanceTabs() {
                   return (
                     <div
                       key={p.id}
-                      className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2"
+                      className="p-2.5 rounded-lg bg-[#08131f] border border-[rgba(148,180,204,0.16)] flex flex-wrap items-center justify-between gap-2"
                     >
                       <div>
-                        <div className="font-bold text-white">Từ: {sender}</div>
-                        <div className="text-slate-300">
+                        <div className="font-bold text-[#f4f8fc]">Từ: {sender}</div>
+                        <div className="text-[#c7d8e8]">
                           {p.type === "tradeDeal"
                             ? `${
                                 p.deal.exporterId === myNationId
@@ -482,13 +482,13 @@ export function GovernanceTabs() {
                       <div className="flex gap-2">
                         <button
                           onClick={() => respondToProposal(p.id, true)}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                          className="px-3 py-1.5 rounded-lg bg-[#2f8f62] hover:bg-[#39a774] text-[#f4f8fc] font-bold"
                         >
                           Chấp Thuận
                         </button>
                         <button
                           onClick={() => respondToProposal(p.id, false)}
-                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"
+                          className="px-3 py-1.5 rounded-lg bg-[#13273d] hover:bg-slate-700 text-[#c7d8e8] font-bold"
                         >
                           Từ Chối
                         </button>
@@ -501,15 +501,15 @@ export function GovernanceTabs() {
 
             {/* Partner Selector + Bilateral Trade Deal Form */}
             {partner && (
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="font-bold text-amber-300 text-sm">
+                  <div className="font-bold text-[#f3d489] text-sm">
                     Ký Hợp Đồng Xuất Nhập Khẩu & Thuế Quan Song Phương
                   </div>
                   <select
                     value={partner.id}
                     onChange={(e) => selectForeignNation(e.target.value)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-bold text-white"
+                    className="px-3 py-1.5 rounded-lg bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)] font-bold text-[#f4f8fc]"
                   >
                     {foreignList.map((fn) => (
                       <option key={fn.id} value={fn.id}>
@@ -521,7 +521,7 @@ export function GovernanceTabs() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">
+                    <label className="block text-[11px] text-[#93a8bc] mb-1">
                       Chiều giao dịch
                     </label>
                     <select
@@ -529,14 +529,14 @@ export function GovernanceTabs() {
                       onChange={(e) =>
                         setDealRole(e.target.value as "export" | "import")
                       }
-                      className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700"
+                      className="w-full px-2 py-1.5 rounded bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)]"
                     >
                       <option value="export">Xuất khẩu (Bán)</option>
                       <option value="import">Nhập khẩu (Mua)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">
+                    <label className="block text-[11px] text-[#93a8bc] mb-1">
                       Mặt hàng
                     </label>
                     <select
@@ -546,7 +546,7 @@ export function GovernanceTabs() {
                         setDealCommodity(cid);
                         setDealPrice(world.worldMarket.basePrices[cid]);
                       }}
-                      className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700"
+                      className="w-full px-2 py-1.5 rounded bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)]"
                     >
                       {COMMODITY_IDS.map((cid) => (
                         <option key={cid} value={cid}>
@@ -557,7 +557,7 @@ export function GovernanceTabs() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">
+                    <label className="block text-[11px] text-[#93a8bc] mb-1">
                       Sản lượng/Quý
                     </label>
                     <input
@@ -566,11 +566,11 @@ export function GovernanceTabs() {
                       max={40}
                       value={dealQty}
                       onChange={(e) => setDealQty(Math.max(1, Number(e.target.value)))}
-                      className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700"
+                      className="w-full px-2 py-1.5 rounded bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">
+                    <label className="block text-[11px] text-[#93a8bc] mb-1">
                       Đơn giá (tỷ)
                     </label>
                     <input
@@ -582,17 +582,17 @@ export function GovernanceTabs() {
                       onChange={(e) =>
                         setDealPrice(Math.max(0.2, Number(e.target.value)))
                       }
-                      className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700"
+                      className="w-full px-2 py-1.5 rounded bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">
+                    <label className="block text-[11px] text-[#93a8bc] mb-1">
                       Thời hạn
                     </label>
                     <select
                       value={dealDuration}
                       onChange={(e) => setDealDuration(Number(e.target.value))}
-                      className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-700"
+                      className="w-full px-2 py-1.5 rounded bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)]"
                     >
                       <option value={4}>4 Quý (1 Năm)</option>
                       <option value={8}>8 Quý (2 Năm)</option>
@@ -618,7 +618,7 @@ export function GovernanceTabs() {
                       },
                     })
                   }
-                  className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold"
+                  className="w-full py-2.5 rounded-xl btn-primary font-extrabold"
                 >
                   Gửi Công Hàm Hợp Đồng Tới {partner.setup.name}
                 </button>
@@ -642,11 +642,11 @@ export function GovernanceTabs() {
                       : null;
 
                   return (
-                    <div className="pt-3 border-t border-slate-800 space-y-2.5">
+                    <div className="pt-3 border-t border-[rgba(148,180,204,0.16)] space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span>
                           Thuế quan đánh lên hàng từ {partner.setup.name}:{" "}
-                          <b className="text-amber-300">
+                          <b className="text-[#f3d489]">
                             {Math.round(currentTariff * 100)}%
                           </b>
                         </span>
@@ -699,8 +699,8 @@ export function GovernanceTabs() {
                           }}
                           className={`px-3 py-1.5 rounded-lg font-bold border ${
                             isEmbargoing
-                              ? "bg-red-600/30 border-red-400 text-red-200"
-                              : "bg-slate-900 border-slate-700 text-slate-300 hover:border-red-500/50"
+                              ? "bg-red-600/30 border-red-400 text-[#ffd6d6]"
+                              : "bg-[#0b1c2e] border-[rgba(148,180,204,0.24)] text-[#c7d8e8] hover:border-[#f06a6a]/45"
                           }`}
                         >
                           {isEmbargoing ? "Đang Cấm Vận (Bấm để Gỡ)" : "Áp Lệnh Cấm Vận"}
@@ -720,10 +720,10 @@ export function GovernanceTabs() {
                                     },
                             })
                           }
-                          className={`px-3 py-1.5 rounded-lg disabled:opacity-35 border text-red-200 font-bold flex items-center gap-1 ${
+                          className={`px-3 py-1.5 rounded-lg disabled:opacity-35 border text-[#ffd6d6] font-bold flex items-center gap-1 ${
                             queuedCamp === "borderCampaign"
                               ? "bg-red-600 border-amber-300"
-                              : "bg-red-950/80 hover:bg-red-900/80 border-red-500/50"
+                              : "bg-[#3a1218]/82 hover:bg-red-900/80 border-[#f06a6a]/45"
                           }`}
                           title="Yêu cầu Căng thẳng ≥ 45 & 10 Vốn Chính trị"
                         >
@@ -765,17 +765,17 @@ export function GovernanceTabs() {
             )}
 
             {/* Active Trade Deals */}
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <div className="font-bold text-sky-300">
+            <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-2">
+              <div className="font-bold text-[#9be1ff]">
                 Hợp Đồng Thương Mại Đang Hiệu Lực ({world.tradeDeals.length})
               </div>
               {world.tradeDeals.length === 0 ? (
-                <div className="text-slate-500">Chưa có hợp đồng song phương nào.</div>
+                <div className="text-[#7f95aa]">Chưa có hợp đồng song phương nào.</div>
               ) : (
                 world.tradeDeals.map((d) => (
                   <div
                     key={d.id}
-                    className="p-2 rounded bg-slate-900 border border-slate-800 flex flex-wrap justify-between gap-2"
+                    className="p-2 rounded bg-[#0b1c2e] border border-[rgba(148,180,204,0.16)] flex flex-wrap justify-between gap-2"
                   >
                     <span>
                       <b>{world.nations[d.exporterId]?.setup.name}</b> →{" "}
@@ -783,7 +783,7 @@ export function GovernanceTabs() {
                       {d.quantityPerTurn} đv {COMMODITY_LABELS_VI[d.commodity].split(" ")[0]}{" "}
                       × {d.unitPrice} tỷ
                     </span>
-                    <span className="text-amber-300">
+                    <span className="text-[#f3d489]">
                       Còn {d.turnsRemaining} quý{" "}
                       {d.frozenByEmbargo ? "(Đóng băng do cấm vận)" : ""}
                     </span>
@@ -793,8 +793,8 @@ export function GovernanceTabs() {
             </div>
 
             {/* Alliances & Blocs */}
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-              <div className="font-bold text-amber-300 text-sm flex items-center gap-1.5">
+            <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-3">
+              <div className="font-bold text-[#f3d489] text-sm flex items-center gap-1.5">
                 <Shield className="w-4 h-4" />
                 Liên Minh & Phe Phái Quốc Tế ({world.blocs.length} Khối)
               </div>
@@ -804,12 +804,12 @@ export function GovernanceTabs() {
                 return (
                   <div
                     key={bl.id}
-                    className="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2"
+                    className="p-3 rounded-xl bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)] space-y-2"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <div className="font-bold text-white">{bl.name}</div>
-                        <div className="text-[11px] text-amber-300">
+                        <div className="font-bold text-[#f4f8fc]">{bl.name}</div>
+                        <div className="text-[11px] text-[#f3d489]">
                           {BLOC_TYPE_LABELS_VI[bl.type]} • Quỹ khối:{" "}
                           {bl.treasury.toFixed(0)} tỷ
                         </div>
@@ -817,20 +817,20 @@ export function GovernanceTabs() {
                       {isMember ? (
                         <button
                           onClick={() => updateDraftOrders({ leaveBlocId: bl.id })}
-                          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-red-950 text-slate-300 text-[11px]"
+                          className="px-2.5 py-1 rounded bg-[#13273d] hover:bg-red-950 text-[#c7d8e8] text-[11px]"
                         >
                           Rời Khối
                         </button>
                       ) : (
                         <button
                           onClick={() => updateDraftOrders({ joinBlocId: bl.id })}
-                          className="px-2.5 py-1 rounded bg-amber-500 text-slate-950 font-bold text-[11px]"
+                          className="px-2.5 py-1 rounded bg-[#e7b85a] text-[#1a1407] font-bold text-[11px]"
                         >
                           Xin Gia Nhập
                         </button>
                       )}
                     </div>
-                    <div className="text-slate-300">
+                    <div className="text-[#c7d8e8]">
                       Thành viên ({bl.memberIds.length}):{" "}
                       {bl.memberIds
                         .map((m) => world.nations[m]?.setup.name ?? m)
@@ -848,7 +848,7 @@ export function GovernanceTabs() {
                                   : { blocId: bl.id, amount: 10 },
                             })
                           }
-                          className="px-2.5 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 font-semibold"
+                          className="px-2.5 py-1 rounded bg-[#e7b85a]/18 border border-[#f0c86a]/40 text-[#f3d489] font-semibold"
                         >
                           {draftOrders.blocContribution?.blocId === bl.id
                             ? "Đã Góp 10 Tỷ ✓"
@@ -878,7 +878,7 @@ export function GovernanceTabs() {
                                   },
                                 })
                               }
-                              className="px-2.5 py-1 rounded bg-red-600/25 border border-red-500/40 text-red-200 font-semibold"
+                              className="px-2.5 py-1 rounded bg-red-600/25 border border-red-500/40 text-[#ffd6d6] font-semibold"
                             >
                               Bỏ Phiếu Cấm Vận Tập Thể {partner.setup.name}
                             </button>
@@ -897,7 +897,7 @@ export function GovernanceTabs() {
                                   },
                                 })
                               }
-                              className="px-2.5 py-1 rounded bg-emerald-600/25 border border-emerald-500/40 text-emerald-200 font-semibold"
+                              className="px-2.5 py-1 rounded bg-[#2f8f62]/25 border border-[#62d394]/35 text-emerald-200 font-semibold"
                             >
                               Giải Ngân 15 Tỷ Cứu Trợ {partner.setup.name}
                             </button>
@@ -910,8 +910,8 @@ export function GovernanceTabs() {
               })}
 
               {/* Found New Bloc */}
-              <div className="pt-2 border-t border-slate-800 space-y-2">
-                <div className="text-slate-300 font-semibold">
+              <div className="pt-2 border-t border-[rgba(148,180,204,0.16)] space-y-2">
+                <div className="text-[#c7d8e8] font-semibold">
                   Sáng lập Khối Liên minh Mới (-15 Vốn Chính trị, -20 tỷ Quỹ đầu tiên):
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -919,12 +919,12 @@ export function GovernanceTabs() {
                     value={newBlocName}
                     onChange={(e) => setNewBlocName(e.target.value)}
                     placeholder="Tên Liên minh..."
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700"
+                    className="px-3 py-1.5 rounded-lg bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)]"
                   />
                   <select
                     value={newBlocType}
                     onChange={(e) => setNewBlocType(e.target.value as BlocType)}
-                    className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700"
+                    className="px-2 py-1.5 rounded-lg bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)]"
                   >
                     <option value="tradeBloc">Khối Thị trường Chung</option>
                     <option value="defensePact">Hiệp ước Phòng thủ</option>
@@ -937,7 +937,7 @@ export function GovernanceTabs() {
                         createBloc: { name: newBlocName, type: newBlocType },
                       })
                     }
-                    className="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400 text-amber-300 font-bold"
+                    className="px-3 py-1.5 rounded-lg bg-[#e7b85a]/18 hover:bg-[#e7b85a]/30 border border-[#f0c86a] text-[#f3d489] font-bold"
                   >
                     {draftOrders.createBloc
                       ? `Sẽ lập: ${draftOrders.createBloc.name}`
@@ -951,8 +951,8 @@ export function GovernanceTabs() {
 
         {activeTab === "cabinet" && (
           <div className="space-y-4">
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-              <div className="font-bold text-amber-300 text-sm">
+            <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-3">
+              <div className="font-bold text-[#f3d489] text-sm">
                 Hội Đồng Nội Các Chính Phủ (5 Bộ Trưởng)
               </div>
               <div className="space-y-2.5">
@@ -964,20 +964,20 @@ export function GovernanceTabs() {
                   return (
                     <div
                       key={mKey}
-                      className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2"
+                      className="p-3 rounded-xl bg-[#0b1c2e]/86 border border-[rgba(148,180,204,0.16)] space-y-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="font-bold text-white text-sm">
+                          <div className="font-bold text-[#f4f8fc] text-sm">
                             {min.name}{" "}
-                            <span className="text-amber-300 font-normal text-xs">
+                            <span className="text-[#f3d489] font-normal text-xs">
                               — {min.title} ({min.ideology})
                             </span>
                           </div>
-                          <p className="text-slate-400 mt-0.5">{min.bio}</p>
+                          <p className="text-[#93a8bc] mt-0.5">{min.bio}</p>
                         </div>
                         {queued && (
-                          <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">
+                          <span className="px-2 py-0.5 rounded bg-[#e7b85a] text-[#1a1407] font-bold">
                             Lệnh: {queued.action}
                           </span>
                         )}
@@ -985,38 +985,38 @@ export function GovernanceTabs() {
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <div className="flex gap-3 text-[11px]">
                           <span>
-                            Năng lực: <b className="text-emerald-400">{min.competence}/10</b>
+                            Năng lực: <b className="text-[#7ee2a8]">{min.competence}/10</b>
                           </span>
                           <span>
                             Trung thành:{" "}
                             <b
                               className={
-                                min.loyalty < 45 ? "text-red-400" : "text-sky-300"
+                                min.loyalty < 45 ? "text-[#ff8a8a]" : "text-[#9be1ff]"
                               }
                             >
                               {min.loyalty.toFixed(0)}%
                             </b>
                           </span>
                           <span>
-                            Tham nhũng: <b className="text-amber-300">{min.corrupt}%</b>
+                            Tham nhũng: <b className="text-[#f3d489]">{min.corrupt}%</b>
                           </span>
                         </div>
                         <div className="flex gap-1.5">
                           <button
                             onClick={() => queueMinisterAction(mKey, "reward")}
-                            className="px-2 py-1 rounded bg-emerald-600/20 border border-emerald-500/40 text-emerald-300"
+                            className="px-2 py-1 rounded bg-emerald-600/20 border border-[#62d394]/35 text-[#a5f0c7]"
                           >
                             Thưởng (-5 tỷ)
                           </button>
                           <button
                             onClick={() => queueMinisterAction(mKey, "replace")}
-                            className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-200"
+                            className="px-2 py-1 rounded bg-[#13273d] border border-[rgba(148,180,204,0.24)] text-[#dbe8f5]"
                           >
                             Thay thế (-8 VCT)
                           </button>
                           <button
                             onClick={() => queueMinisterAction(mKey, "purge")}
-                            className="px-2 py-1 rounded bg-red-900/40 border border-red-500/40 text-red-200"
+                            className="px-2 py-1 rounded bg-red-900/40 border border-red-500/40 text-[#ffd6d6]"
                           >
                             Thanh trừng (-10 VCT)
                           </button>
@@ -1029,16 +1029,16 @@ export function GovernanceTabs() {
             </div>
 
             {/* 5 Factions & Coup Risk */}
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+            <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-amber-300 text-sm">
+                <span className="font-bold text-[#f3d489] text-sm">
                   5 Phe Phái Quyền Lực & Nguy Cơ Binh Biến
                 </span>
                 <span
                   className={`font-bold px-2.5 py-0.5 rounded ${
                     me.security.coupRisk >= 50
-                      ? "bg-red-600/30 text-red-300"
-                      : "bg-slate-800 text-slate-300"
+                      ? "bg-red-600/30 text-[#ffb0b0]"
+                      : "bg-[#13273d] text-[#c7d8e8]"
                   }`}
                 >
                   Rủi ro Đảo chính: {me.security.coupRisk.toFixed(1)}%
@@ -1049,18 +1049,18 @@ export function GovernanceTabs() {
                 return (
                   <div key={fKey} className="space-y-1">
                     <div className="flex justify-between">
-                      <span className="font-semibold text-slate-200">
+                      <span className="font-semibold text-[#dbe8f5]">
                         {FACTION_LABELS_VI[fKey]} (Quyền lực {f.power})
                       </span>
                       <span
                         className={`font-bold ${
-                          f.approval < 35 ? "text-red-400" : "text-emerald-400"
+                          f.approval < 35 ? "text-[#ff8a8a]" : "text-[#7ee2a8]"
                         }`}
                       >
                         Ủng hộ {f.approval.toFixed(0)}%
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+                    <div className="h-2 rounded-full bg-[#13273d] overflow-hidden">
                       <div
                         className={`h-full ${
                           f.approval < 35 ? "bg-red-500" : "bg-emerald-500"
@@ -1078,9 +1078,9 @@ export function GovernanceTabs() {
         {activeTab === "laws" && (
           <div className="space-y-4">
             {/* Espionage & Emergency */}
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+            <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-bold text-amber-300 text-sm flex items-center gap-1.5">
+                <div className="font-bold text-[#f3d489] text-sm flex items-center gap-1.5">
                   <Eye className="w-4 h-4" />
                   Tình Báo, Phản Gián & Sắc Lệnh Khẩn Cấp
                 </div>
@@ -1093,8 +1093,8 @@ export function GovernanceTabs() {
                   }
                   className={`px-3 py-1 rounded-lg font-bold border ${
                     me.security.emergencyActive
-                      ? "bg-red-600 text-white border-red-400"
-                      : "bg-slate-900 text-red-300 border-red-500/40"
+                      ? "bg-red-600 text-[#f4f8fc] border-red-400"
+                      : "bg-[#0b1c2e] text-[#ffb0b0] border-red-500/40"
                   }`}
                 >
                   {me.security.emergencyActive
@@ -1105,7 +1105,7 @@ export function GovernanceTabs() {
 
               {partner && (
                 <div className="space-y-2">
-                  <div className="text-slate-300">
+                  <div className="text-[#c7d8e8]">
                     Cử điệp viên ngầm sang <b>{partner.setup.name}</b> (-6 tỷ Ngân
                     khố • Phản gián hiện tại của ta: {me.security.counterIntel}/100):
                   </div>
@@ -1134,8 +1134,8 @@ export function GovernanceTabs() {
                           }
                           className={`px-3 py-1.5 rounded-lg font-bold border ${
                             active
-                              ? "bg-amber-500 text-slate-950 border-amber-300"
-                              : "bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-500/50"
+                              ? "bg-[#e7b85a] text-[#1a1407] border-amber-300"
+                              : "bg-[#0b1c2e] border-[rgba(148,180,204,0.24)] text-[#dbe8f5] hover:border-[#e7b85a]/50"
                           }`}
                         >
                           {sLabel}
@@ -1145,7 +1145,7 @@ export function GovernanceTabs() {
                     <button
                       type="button"
                       onClick={() => updateDraftOrders({ counterIntelDelta: 10 })}
-                      className="px-3 py-1.5 rounded-lg bg-sky-950 border border-sky-500/40 text-sky-300 font-bold"
+                      className="px-3 py-1.5 rounded-lg bg-sky-950 border border-sky-500/40 text-[#9be1ff] font-bold"
                     >
                       +10 Phản Gián Nội Địa (-5 tỷ)
                     </button>
@@ -1155,8 +1155,8 @@ export function GovernanceTabs() {
             </div>
 
             {/* 24 Laws Catalog */}
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
-              <div className="font-bold text-amber-300 text-sm">
+            <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-2.5">
+              <div className="font-bold text-[#f3d489] text-sm">
                 Hệ Thống Đạo Luật Quốc Gia (24 Đạo Luật Chiến Lược)
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -1169,21 +1169,21 @@ export function GovernanceTabs() {
                       key={pol.id}
                       className={`p-3 rounded-xl border flex flex-col justify-between gap-2 ${
                         isEnacted
-                          ? "bg-emerald-950/30 border-emerald-500/40"
-                          : "bg-slate-900/90 border-slate-800"
+                          ? "bg-emerald-950/30 border-[#62d394]/35"
+                          : "bg-[#0b1c2e]/86 border-[rgba(148,180,204,0.16)]"
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-white">{pol.name}</span>
-                          <span className="text-[11px] text-amber-300 shrink-0">
+                          <span className="font-bold text-[#f4f8fc]">{pol.name}</span>
+                          <span className="text-[11px] text-[#f3d489] shrink-0">
                             {pol.politicalCapitalCost} VCT
                           </span>
                         </div>
-                        <p className="text-slate-400 mt-1">{pol.description}</p>
+                        <p className="text-[#93a8bc] mt-1">{pol.description}</p>
                       </div>
                       <div className="flex items-center justify-between pt-1">
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-[#93a8bc]">
                           Chi phí duy trì: {pol.quarterlyCost} tỷ/quý
                         </span>
                         <button
@@ -1192,11 +1192,11 @@ export function GovernanceTabs() {
                           className={`px-2.5 py-1 rounded-lg font-bold text-[11px] ${
                             isEnacted
                               ? willRepeal
-                                ? "bg-red-600 text-white"
-                                : "bg-emerald-600/30 text-emerald-300"
+                                ? "bg-red-600 text-[#f4f8fc]"
+                                : "bg-emerald-600/30 text-[#a5f0c7]"
                               : willEnact
-                                ? "bg-amber-500 text-slate-950"
-                                : "bg-slate-800 hover:bg-slate-700 text-amber-300"
+                                ? "bg-[#e7b85a] text-[#1a1407]"
+                                : "bg-[#13273d] hover:bg-slate-700 text-[#f3d489]"
                           }`}
                         >
                           {isEnacted

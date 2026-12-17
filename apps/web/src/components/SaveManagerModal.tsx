@@ -73,27 +73,27 @@ export function SaveManagerModal() {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800">
-          <h2 className="text-lg font-bold text-amber-300 flex items-center gap-2">
+      <div className="bg-[#0b1c2e] border border-[rgba(148,180,204,0.24)] rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[rgba(148,180,204,0.16)]">
+          <h2 className="text-lg font-bold text-[#f3d489] flex items-center gap-2">
             <HardDrive className="w-5 h-5" />
             Trung Tâm Lưu Trữ Kép (Trên Máy & Tệp JSON)
           </h2>
           <button
             onClick={() => setShowSaveModal(false)}
-            className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400"
+            className="p-1.5 rounded-lg hover:bg-[#13273d] text-[#93a8bc]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex gap-2 px-5 pt-3 border-b border-slate-800 pb-3">
+        <div className="flex gap-2 px-5 pt-3 border-b border-[rgba(148,180,204,0.16)] pb-3">
           <button
             onClick={() => setTab("local")}
             className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 ${
               tab === "local"
-                ? "bg-amber-500 text-slate-950"
-                : "bg-slate-800 text-slate-300"
+                ? "bg-[#e7b85a] text-[#1a1407]"
+                : "bg-[#13273d] text-[#c7d8e8]"
             }`}
           >
             <HardDrive className="w-4 h-4" />
@@ -103,8 +103,8 @@ export function SaveManagerModal() {
             onClick={() => setTab("json")}
             className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 ${
               tab === "json"
-                ? "bg-amber-500 text-slate-950"
-                : "bg-slate-800 text-slate-300"
+                ? "bg-[#e7b85a] text-[#1a1407]"
+                : "bg-[#13273d] text-[#c7d8e8]"
             }`}
           >
             <FileJson className="w-4 h-4" />
@@ -117,31 +117,31 @@ export function SaveManagerModal() {
             <div
               data-testid="save-modal-error"
               onClick={clearBanners}
-              className="p-3 rounded-xl bg-red-950/90 border border-red-500/60 text-red-200 text-xs font-semibold cursor-pointer"
+              className="p-3 rounded-xl bg-[#3a1218]/90 border border-[#f06a6a]/55 text-[#ffd6d6] text-xs font-semibold cursor-pointer"
             >
               {errorBannerVi}
             </div>
           )}
           {tab === "local" ? (
             <div className="space-y-3">
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3">
+              <div className="p-3.5 rounded-xl bg-[#08131f] border border-[#e7b85a]/30 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="font-bold text-amber-300">
+                  <div className="font-bold text-[#f3d489]">
                     Lưu Tự Động (Autosave Cuối Mỗi Quý)
                   </div>
                   {autosaveMeta ? (
-                    <div className="text-xs text-slate-400 mt-0.5">
+                    <div className="text-xs text-[#93a8bc] mt-0.5">
                       {autosaveMeta.label} •{" "}
                       {new Date(autosaveMeta.savedAt).toLocaleString("vi-VN")}
                     </div>
                   ) : (
-                    <div className="text-xs text-slate-500">Chưa có bản lưu tự động</div>
+                    <div className="text-xs text-[#7f95aa]">Chưa có bản lưu tự động</div>
                   )}
                 </div>
                 {autosaveMeta && (
                   <button
                     onClick={() => void loadIndexedDbSlot("autosave")}
-                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs"
+                    className="px-3 py-1.5 rounded-lg bg-[#2f6ea6] hover:bg-[#3a82c2] text-[#f4f8fc] font-semibold text-xs"
                   >
                     Nạp Bản Lưu
                   </button>
@@ -154,14 +154,14 @@ export function SaveManagerModal() {
                   return (
                     <div
                       key={slotId}
-                      className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col justify-between gap-2"
+                      className="p-3 rounded-xl bg-[#07131f]/75 border border-[rgba(148,180,204,0.16)] flex flex-col justify-between gap-2"
                     >
                       <div>
-                        <div className="font-bold text-slate-200">
+                        <div className="font-bold text-[#dbe8f5]">
                           Ô Lưu #{idx + 1}
                         </div>
                         {meta ? (
-                          <div className="text-xs text-slate-400 mt-0.5">
+                          <div className="text-xs text-[#93a8bc] mt-0.5">
                             {meta.label}
                           </div>
                         ) : (
@@ -175,7 +175,7 @@ export function SaveManagerModal() {
                               await saveManualSlot(slotId);
                               await refreshSlots();
                             }}
-                            className="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold"
+                            className="px-2.5 py-1 rounded bg-[#e7b85a]/18 hover:bg-[#e7b85a]/30 text-[#f3d489] border border-[#e7b85a]/40 text-xs font-semibold"
                           >
                             Lưu Vào Đây
                           </button>
@@ -184,7 +184,7 @@ export function SaveManagerModal() {
                           <>
                             <button
                               onClick={() => void loadIndexedDbSlot(slotId)}
-                              className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"
+                              className="px-2.5 py-1 rounded bg-[#2f6ea6] hover:bg-[#3a82c2] text-[#f4f8fc] text-xs font-semibold"
                             >
                               Nạp
                             </button>
@@ -193,7 +193,7 @@ export function SaveManagerModal() {
                                 await deleteSaveSlot(slotId);
                                 await refreshSlots();
                               }}
-                              className="p-1 rounded bg-slate-800 hover:bg-red-900/60 text-slate-400 hover:text-red-300"
+                              className="p-1 rounded bg-[#13273d] hover:bg-red-900/60 text-[#93a8bc] hover:text-[#ffb0b0]"
                               title="Xóa ô lưu"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -212,13 +212,13 @@ export function SaveManagerModal() {
                 {world && (
                   <button
                     onClick={downloadCurrentSaveJson}
-                    className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold flex items-center gap-2"
+                    className="px-4 py-2.5 rounded-xl btn-primary font-bold flex items-center gap-2"
                   >
                     <Download className="w-4 h-4" />
                     Tải Tệp Lưu .JSON Về Máy
                   </button>
                 )}
-                <label className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold flex items-center gap-2 cursor-pointer">
+                <label className="px-4 py-2.5 rounded-xl bg-[#2f6ea6] hover:bg-[#3a82c2] text-[#f4f8fc] font-bold flex items-center gap-2 cursor-pointer">
                   <Upload className="w-4 h-4" />
                   Chọn File .JSON Từ Máy Để Nạp
                   <input
@@ -231,7 +231,7 @@ export function SaveManagerModal() {
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5">
+                <label className="block text-xs text-[#93a8bc] mb-1.5">
                   Xem trước / Dán trực tiếp cấu trúc JSON (`quoc-gia-tranh-ba-save`):
                 </label>
                 <textarea
@@ -239,12 +239,12 @@ export function SaveManagerModal() {
                   value={jsonPasteText}
                   onChange={(e) => setJsonPasteText(e.target.value)}
                   placeholder='{"format": "quoc-gia-tranh-ba-save", ...}'
-                  className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-slate-300"
+                  className="w-full p-3 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] font-mono text-xs text-[#c7d8e8]"
                 />
                 <button
                   disabled={!jsonPasteText.trim()}
                   onClick={() => importJsonSaveToOffline(jsonPasteText)}
-                  className="mt-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-amber-300 font-semibold text-xs"
+                  className="mt-2 px-4 py-2 rounded-xl bg-[#13273d] hover:bg-slate-700 disabled:opacity-40 text-[#f3d489] font-semibold text-xs"
                 >
                   Nạp Nội Dung JSON Ở Trên Vào Chế Độ Chơi Đơn
                 </button>

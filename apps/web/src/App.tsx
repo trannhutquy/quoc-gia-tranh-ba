@@ -16,25 +16,25 @@ export default function App() {
 
   if (mode === "menu" || mode === "online-lobby") {
     return (
-      <>
+      <div className="app-shell">
         <HomeAndLobby />
         <SaveManagerModal />
-      </>
+      </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="app-shell min-h-screen flex flex-col">
       <TopCommandBar />
 
       {(toastMessageVi || errorBannerVi) && (
-        <div className="px-4 pt-2 max-w-[1440px] w-full mx-auto">
+        <div className="px-4 pt-3 max-w-[1500px] w-full mx-auto relative z-10">
           <div
             onClick={clearBanners}
-            className={`cursor-pointer px-4 py-2 rounded-xl border text-xs font-semibold flex items-center justify-between ${
+            className={`cursor-pointer px-4 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between anim-rise backdrop-blur ${
               errorBannerVi
-                ? "bg-red-950/90 border-red-500/50 text-red-200"
-                : "bg-amber-500/15 border-amber-400/50 text-amber-200"
+                ? "bg-[#3a1218]/90 border-[#f06a6a]/45 text-[#ffd6d6]"
+                : "bg-[#e7b85a]/12 border-[#e7b85a]/45 text-[#f6d48a]"
             }`}
           >
             <span>{errorBannerVi ?? toastMessageVi}</span>
@@ -43,11 +43,11 @@ export default function App() {
         </div>
       )}
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto p-3 md:p-5 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-        <div className="xl:col-span-6">
+      <main className="relative z-10 flex-1 max-w-[1500px] w-full mx-auto p-3 md:p-5 grid grid-cols-1 2xl:grid-cols-12 gap-4 items-start">
+        <div className="2xl:col-span-6 anim-rise">
           <WorldAndDomesticMap />
         </div>
-        <div className="xl:col-span-6">
+        <div className="2xl:col-span-6 anim-rise delay-1">
           <GovernanceTabs />
         </div>
       </main>
