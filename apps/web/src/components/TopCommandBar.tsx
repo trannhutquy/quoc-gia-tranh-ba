@@ -14,6 +14,7 @@ import {
 import { useGameStore } from "../store/useGameStore.js";
 import { FlagBadge } from "./HomeAndLobby.js";
 import { MetricHelp } from "./MetricHelp.js";
+import { metricToneClass, previousMetricValue } from "../utils/metricTone.js";
 
 export function TopCommandBar() {
   const mode = useGameStore((s) => s.mode);
@@ -60,6 +61,12 @@ export function TopCommandBar() {
   const myProposalsCount = world.pendingProposals.filter(
     (p) => p.toNationId === myNationId
   ).length;
+
+  const prevTreasury = previousMetricValue(me, "treasury");
+  const prevGdp = previousMetricValue(me, "gdp");
+  const prevGrowth = previousMetricValue(me, "gdpGrowth");
+  const prevStability = previousMetricValue(me, "stability");
+  const prevApproval = previousMetricValue(me, "approval");
 
   const readySeats = onlineRoomMeta?.seats.filter((s) => s.isReady).length ?? 0;
   const totalHumanSeats = onlineRoomMeta?.seats.length ?? 1;
@@ -157,9 +164,11 @@ export function TopCommandBar() {
                 Ngân khố <MetricHelp metric="treasury" />
               </span>
               <span
-                className={`font-bold whitespace-nowrap ${
-                  me.resources.treasury < 0 ? "text-[#ff8a8a]" : "text-[#7ee2a8]"
-                }`}
+                className={`font-bold whitespace-nowrap ${metricToneClass(
+                  "treasury",
+                  me.resources.treasury,
+                  prevTreasury
+                )}`}
               >
                 {me.resources.treasury.toFixed(1)} tỷ
               </span>
@@ -168,11 +177,21 @@ export function TopCommandBar() {
               <span className="inline-flex items-center gap-1 text-[#93a8bc] whitespace-nowrap">
                 GDP <MetricHelp metric="gdp" />
               </span>
-              <span className="font-bold text-[#f4f8fc] whitespace-nowrap">{me.macro.gdp.toFixed(0)}</span>
               <span
-                className={`whitespace-nowrap ${
-                  me.macro.gdpGrowth >= 0 ? "text-[#7ee2a8]" : "text-[#ff8a8a]"
-                }`}
+                className={`font-bold whitespace-nowrap ${metricToneClass(
+                  "gdp",
+                  me.macro.gdp,
+                  prevGdp
+                )}`}
+              >
+                {me.macro.gdp.toFixed(0)}
+              </span>
+              <span
+                className={`whitespace-nowrap ${metricToneClass(
+                  "gdpGrowth",
+                  me.macro.gdpGrowth,
+                  prevGrowth
+                )}`}
               >
                 ({me.macro.gdpGrowth >= 0 ? "+" : ""}
                 {me.macro.gdpGrowth}%)
@@ -182,7 +201,12 @@ export function TopCommandBar() {
               <span className="inline-flex items-center gap-1 text-[#93a8bc] whitespace-nowrap">
                 Vốn chính trị <MetricHelp metric="politicalCapital" />
               </span>
-              <span className="font-bold text-[#f3d489] whitespace-nowrap">
+              <span
+                className={`font-bold whitespace-nowrap ${metricToneClass(
+                  "politicalCapital",
+                  me.resources.politicalCapital
+                )}`}
+              >
                 {me.resources.politicalCapital.toFixed(1)}
               </span>
             </div>
@@ -190,7 +214,13 @@ export function TopCommandBar() {
               <span className="inline-flex items-center gap-1 text-[#93a8bc] whitespace-nowrap">
                 Ổn định <MetricHelp metric="stability" />
               </span>
-              <span className="font-bold text-[#9be1ff] whitespace-nowrap">
+              <span
+                className={`font-bold whitespace-nowrap ${metricToneClass(
+                  "stability",
+                  me.macro.stability,
+                  prevStability
+                )}`}
+              >
                 {me.macro.stability.toFixed(0)}
               </span>
             </div>
@@ -199,9 +229,11 @@ export function TopCommandBar() {
                 Ủng hộ <MetricHelp metric="approval" />
               </span>
               <span
-                className={`font-bold whitespace-nowrap ${
-                  me.macro.approval < 38 ? "text-[#ff8a8a]" : "text-[#f3d489]"
-                }`}
+                className={`font-bold whitespace-nowrap ${metricToneClass(
+                  "approval",
+                  me.macro.approval,
+                  prevApproval
+                )}`}
               >
                 {me.macro.approval.toFixed(0)}%
               </span>

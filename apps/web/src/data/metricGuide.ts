@@ -188,7 +188,7 @@ export const METRIC_GUIDES: Record<MetricKey, MetricGuide> = {
   coreTech: {
     label: "Công nghệ lõi",
     description:
-      "Năng lực công nghệ quốc gia, giúp tăng trưởng và tạo công ty kỳ lân.",
+      "Năng lực công nghệ quốc gia, giúp tăng trưởng và tạo tập đoàn kỳ lân.",
     scale: "Thang 0–100",
     goodDirection: 1,
     valueSuffix: "",

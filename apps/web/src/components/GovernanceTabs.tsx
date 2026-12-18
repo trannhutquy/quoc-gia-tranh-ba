@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { GovernanceTabId, useGameStore } from "../store/useGameStore.js";
 import { MetricHelp } from "./MetricHelp.js";
+import { metricToneClass, previousMetricValue } from "../utils/metricTone.js";
 
 const FACTION_LABELS_VI: Record<FactionId, string> = {
   military: "Giới Quân sự",
@@ -97,6 +98,9 @@ export function GovernanceTabs() {
   const myIncomingProposals = world.pendingProposals.filter(
     (p) => p.toNationId === myNationId
   );
+
+  const prevInflation = previousMetricValue(me, "inflation");
+  const prevNationalScore = previousMetricValue(me, "nationalScore");
 
   const togglePolicyOrder = (polId: string, currentlyEnacted: boolean) => {
     if (currentlyEnacted) {
@@ -177,7 +181,15 @@ export function GovernanceTabs() {
                   Hạng #{myRank}/{rankedNations.length}
                 </div>
                 <div className="inline-flex items-center gap-1 text-[#93a8bc]">
-                  {me.macro.nationalScore}/1000 điểm
+                  <span
+                    className={`font-bold ${metricToneClass(
+                      "nationalScore",
+                      me.macro.nationalScore,
+                      prevNationalScore
+                    )}`}
+                  >
+                    {me.macro.nationalScore}/1000 điểm
+                  </span>
                   <MetricHelp metric="nationalScore" />
                 </div>
               </div>
@@ -191,49 +203,57 @@ export function GovernanceTabs() {
                     metric: "ruleOfLaw",
                     label: "Pháp quyền",
                     val: `${me.core.ruleOfLaw.toFixed(1)}/100`,
-                    col: "text-[#9be1ff]",
+                    value: me.core.ruleOfLaw,
+                    previous: undefined,
                   },
                   {
                     metric: "corruption",
                     label: "Tham nhũng",
                     val: `${me.macro.corruption.toFixed(1)}%`,
-                    col: "text-[#f3d489]",
+                    value: me.macro.corruption,
+                    previous: undefined,
                   },
                   {
                     metric: "inflation",
                     label: "Lạm phát",
                     val: `${me.macro.inflation.toFixed(2)}%`,
-                    col: "text-rose-300",
+                    value: me.macro.inflation,
+                    previous: prevInflation,
                   },
                   {
                     metric: "publicDebt",
                     label: "Nợ công",
                     val: `${me.macro.publicDebt.toFixed(0)} tỷ (${me.macro.creditRating})`,
-                    col: "text-[#dbe8f5]",
+                    value: me.macro.publicDebt,
+                    previous: undefined,
                   },
                   {
                     metric: "territory",
                     label: "Chủ quyền",
                     val: `${me.core.territory.toFixed(0)}/100`,
-                    col: "text-[#a5f0c7]",
+                    value: me.core.territory,
+                    previous: undefined,
                   },
                   {
                     metric: "diplomacy",
                     label: "Ngoại giao",
                     val: `${me.core.diplomacy.toFixed(0)}/100`,
-                    col: "text-indigo-300",
+                    value: me.core.diplomacy,
+                    previous: undefined,
                   },
                   {
                     metric: "combatPower",
                     label: "Quân lực",
                     val: `${me.security.combatPower.toFixed(0)}/100`,
-                    col: "text-[#ffb0b0]",
+                    value: me.security.combatPower,
+                    previous: undefined,
                   },
                   {
                     metric: "coreTech",
-                    label: "Công nghệ & Kỳ lân",
-                    val: `${me.industrial.coreTech.toFixed(0)} (${me.industrial.unicorns} 🦄)`,
-                    col: "text-[#d2caff]",
+                    label: "Công nghệ & Tập đoàn kỳ lân",
+                    val: `${me.industrial.coreTech.toFixed(0)} (${me.industrial.unicorns} tập đoàn)`,
+                    value: me.industrial.coreTech,
+                    previous: undefined,
                   },
                 ] as const
               ).map((pillar) => (
@@ -245,7 +265,13 @@ export function GovernanceTabs() {
                     {pillar.label}
                     <MetricHelp metric={pillar.metric} />
                   </div>
-                  <div className={`font-bold text-sm mt-0.5 ${pillar.col}`}>
+                  <div
+                    className={`font-bold text-sm mt-0.5 ${metricToneClass(
+                      pillar.metric,
+                      pillar.value,
+                      pillar.previous
+                    )}`}
+                  >
                     {pillar.val}
                   </div>
                 </div>
@@ -332,16 +358,20 @@ export function GovernanceTabs() {
                           <b className="text-[#f4f8fc]">{b.demand}</b>
                         </span>
                         <span
-                          className={`font-bold px-2 py-0.5 rounded ${
-                            b.net >= 0
-                              ? "bg-emerald-500/15 text-[#a5f0c7]"
-                              : "bg-[#e7b85a]/12 text-[#f3d489]"
-                          }`}
+                          className={`font-bold px-2 py-0.5 rounded bg-[#efe3c7] ${metricToneClass(
+                            "commodityBalance",
+                            b.net
+                          )}`}
                         >
                           {b.net >= 0 ? `Dư +${b.net}` : `Thiếu ${b.net}`}
                         </span>
                         {comm.shortage > 0 && (
-                          <span className="inline-flex items-center gap-1 text-[#ff8a8a] font-bold">
+                          <span
+                            className={`inline-flex items-center gap-1 font-bold ${metricToneClass(
+                              "shortage",
+                              comm.shortage
+                            )}`}
+                          >
                             Đứt gãy: -{comm.shortage}
                             <MetricHelp metric="shortage" />
                           </span>
@@ -481,15 +511,15 @@ export function GovernanceTabs() {
 
                 <div className="pt-2 border-t border-[rgba(148,180,204,0.16)]">
                   <div className="text-[#93a8bc] mb-1">
-                    Tập đoàn Kỳ lân ({me.industrial.unicorns}):
+                    Tập đoàn kỳ lân ({me.industrial.unicorns}):
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {me.industrial.unicornNames.map((u) => (
                       <span
                         key={u}
-                        className="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/30 text-purple-200"
+                        className="px-2 py-0.5 rounded bg-[#efe3c7] border border-[#cdb27a] text-[#5a4528] font-semibold"
                       >
-                        🦄 {u}
+                        {u}
                       </span>
                     ))}
                   </div>
@@ -1088,11 +1118,10 @@ export function GovernanceTabs() {
                   5 Phe Phái Quyền Lực & Nguy Cơ Binh Biến
                 </span>
                 <span
-                  className={`font-bold px-2.5 py-0.5 rounded ${
-                    me.security.coupRisk >= 50
-                      ? "bg-red-600/30 text-[#ffb0b0]"
-                      : "bg-[#13273d] text-[#c7d8e8]"
-                  }`}
+                  className={`font-bold px-2.5 py-0.5 rounded bg-[#efe3c7] ${metricToneClass(
+                    "coupRisk",
+                    me.security.coupRisk
+                  )}`}
                 >
                   Rủi ro Đảo chính: {me.security.coupRisk.toFixed(1)}%
                 </span>
@@ -1106,9 +1135,10 @@ export function GovernanceTabs() {
                         {FACTION_LABELS_VI[fKey]} (Quyền lực {f.power})
                       </span>
                       <span
-                        className={`font-bold ${
-                          f.approval < 35 ? "text-[#ff8a8a]" : "text-[#7ee2a8]"
-                        }`}
+                        className={`font-bold ${metricToneClass(
+                          "factionApproval",
+                          f.approval
+                        )}`}
                       >
                         Ủng hộ {f.approval.toFixed(0)}%
                       </span>

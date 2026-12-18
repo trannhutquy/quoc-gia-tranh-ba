@@ -9,7 +9,8 @@ import {
 import { ArrowRightLeft, Globe2, Landmark, ShieldAlert } from "lucide-react";
 import { useGameStore } from "../store/useGameStore.js";
 
-const BLOC_PALETTE = ["#f59e0b", "#38bdf8", "#a855f7", "#22c55e"];
+/* Màu đất trên nền giấy: dịu hơn để viền biên giới nổi bật. */
+const BLOC_PALETTE = ["#d9b26a", "#8fb8c9", "#b7a4cf", "#9dbb95"];
 
 function getNationFillColor(
   nation: NationState,
@@ -20,23 +21,23 @@ function getNationFillColor(
     return blocColorMap.get(nation.id) ?? nation.setup.color;
   }
   if (lens === "gdp") {
-    if (nation.macro.gdp >= 1100) return "#15803d";
-    if (nation.macro.gdp >= 950) return "#0d9488";
-    if (nation.macro.gdp >= 820) return "#ca8a04";
-    return "#b91c1c";
+    if (nation.macro.gdp >= 1100) return "#7fae88";
+    if (nation.macro.gdp >= 950) return "#9abf93";
+    if (nation.macro.gdp >= 820) return "#d2b268";
+    return "#c98a78";
   }
   // stability
-  if (nation.macro.stability >= 70) return "#16a34a";
-  if (nation.macro.stability >= 50) return "#0284c7";
-  if (nation.macro.stability >= 32) return "#d97706";
-  return "#dc2626";
+  if (nation.macro.stability >= 70) return "#7fae88";
+  if (nation.macro.stability >= 50) return "#8fb8c9";
+  if (nation.macro.stability >= 32) return "#d2b268";
+  return "#c98a78";
 }
 
 function getRegionFill(control: number, discontent: number): string {
-  if (control >= 80 && discontent <= 30) return "#15803d";
-  if (control >= 65 && discontent <= 50) return "#0369a1";
-  if (control >= 48) return "#b45309";
-  return "#b91c1c";
+  if (control >= 80 && discontent <= 30) return "#7fae88";
+  if (control >= 65 && discontent <= 50) return "#8fb8c9";
+  if (control >= 48) return "#d2b268";
+  return "#c98a78";
 }
 
 export function WorldAndDomesticMap() {
@@ -149,7 +150,7 @@ export function WorldAndDomesticMap() {
 
       {/* SVG Map Canvas */}
       {mapMode === "world" ? (
-        <div className="relative rounded-xl overflow-hidden bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
+        <div className="relative rounded-xl overflow-hidden bg-[#dbe9ed] border border-[#b9cdd2]">
           <svg
             viewBox="0 0 1000 620"
             className="w-full h-auto min-h-[260px] sm:min-h-[320px] max-h-[430px] select-none"
@@ -157,26 +158,47 @@ export function WorldAndDomesticMap() {
             <defs>
               <pattern
                 id="oceanGrid"
-                width="40"
-                height="40"
+                width="48"
+                height="48"
                 patternUnits="userSpaceOnUse"
               >
                 <path
-                  d="M 40 0 L 0 0 0 40"
+                  d="M 0 24 Q 12 15 24 24 T 48 24"
                   fill="none"
-                  stroke="#0f172a"
+                  stroke="#b9d2d8"
+                  strokeWidth="1.2"
+                />
+                <path
+                  d="M 24 0 Q 15 12 24 24 Q 33 36 24 48"
+                  fill="none"
+                  stroke="#c8dde1"
                   strokeWidth="1"
                 />
               </pattern>
             </defs>
-            <rect width="1000" height="620" fill="#020617" />
+            <rect width="1000" height="620" fill="#dbe9ed" />
             <rect width="1000" height="620" fill="url(#oceanGrid)" />
+
+            {/* Viền sáng tách biệt các quốc gia với vùng biển quanh họ. */}
+            <g pointerEvents="none">
+              {Object.values(world.nations).map((nation) => (
+                <polygon
+                  key={`coast-${nation.id}`}
+                  points={nation.mapGeo.polygon}
+                  fill="none"
+                  stroke="#fffdf6"
+                  strokeWidth={nation.id === myNationId ? 12 : 9}
+                  strokeLinejoin="round"
+                />
+              ))}
+            </g>
 
             {/* Nation Polygons */}
             {Object.values(world.nations).map((nation) => {
               const isMe = nation.id === myNationId;
               const isSelected = nation.id === selectedForeignNationId;
               const fill = getNationFillColor(nation, mapLens, blocColorMap);
+              const border = isMe ? "#8a5a16" : isSelected ? "#1f5f7a" : "#4a3b26";
               return (
                 <g
                   key={nation.id}
@@ -193,26 +215,25 @@ export function WorldAndDomesticMap() {
                   <polygon
                     points={nation.mapGeo.polygon}
                     fill={fill}
-                    fillOpacity={isMe ? 0.85 : isSelected ? 0.8 : 0.58}
-                    stroke={
-                      isMe ? "#fbbf24" : isSelected ? "#38bdf8" : "#cbd5e1"
-                    }
-                    strokeWidth={isMe ? 3.5 : isSelected ? 3 : 1.4}
+                    fillOpacity={isMe ? 0.78 : isSelected ? 0.74 : 0.62}
+                    stroke={border}
+                    strokeWidth={isMe ? 3.5 : isSelected ? 3 : 2}
+                    strokeLinejoin="round"
                   />
                   <circle
                     cx={nation.mapGeo.centerX}
                     cy={nation.mapGeo.centerY - 12}
                     r={isMe ? 5 : 4}
-                    fill={isMe ? "#fde047" : "#f8fafc"}
+                    fill="#1f1b16"
                   />
                   <text
                     x={nation.mapGeo.centerX}
                     y={nation.mapGeo.centerY + 6}
                     textAnchor="middle"
-                    fill="#ffffff"
+                    fill="#111111"
                     fontSize="13"
-                    fontWeight="700"
-                    style={{ textShadow: "0 1px 4px #000" }}
+                    fontWeight="800"
+                    style={{ textShadow: "0 1px 0 rgba(255,253,246,0.95)" }}
                   >
                     {nation.setup.name}
                   </text>
@@ -220,9 +241,10 @@ export function WorldAndDomesticMap() {
                     x={nation.mapGeo.centerX}
                     y={nation.mapGeo.centerY + 22}
                     textAnchor="middle"
-                    fill="#fde68a"
+                    fill="#111111"
                     fontSize="11"
-                    fontWeight="600"
+                    fontWeight="700"
+                    style={{ textShadow: "0 1px 0 rgba(255,253,246,0.95)" }}
                   >
                     GDP {nation.macro.gdp.toFixed(0)} • #{nation.macro.nationalScore}đ
                     {nation.isBot ? " (AI)" : " ★"}
@@ -248,7 +270,7 @@ export function WorldAndDomesticMap() {
                     key={deal.id}
                     d={`M ${exp.mapGeo.portX} ${exp.mapGeo.portY} Q ${midX} ${midY} ${imp.mapGeo.portX} ${imp.mapGeo.portY}`}
                     fill="none"
-                    stroke={InvolvesMe ? "#fbbf24" : "#38bdf8"}
+                    stroke={InvolvesMe ? "#8a5a16" : "#2f6f8f"}
                     strokeWidth={InvolvesMe ? 2.6 : 1.5}
                     strokeOpacity={InvolvesMe ? 0.95 : 0.55}
                     className="trade-route-flow pointer-events-none"
@@ -271,9 +293,9 @@ export function WorldAndDomesticMap() {
                       cx={mx}
                       cy={my}
                       r={14}
-                      fill="#dc2626"
-                      fillOpacity={0.85}
-                      stroke="#fef08a"
+                      fill="#b3261e"
+                      fillOpacity={0.88}
+                      stroke="#fffdf6"
                       strokeWidth={2}
                     />
                     <text
@@ -281,7 +303,7 @@ export function WorldAndDomesticMap() {
                       y={my + 4}
                       textAnchor="middle"
                       fontSize="12"
-                      fill="#fff"
+                      fill="#111111"
                       fontWeight="800"
                     >
                       ⚔
@@ -355,9 +377,28 @@ export function WorldAndDomesticMap() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="md:col-span-2 rounded-xl overflow-hidden bg-[#08131f] border border-[rgba(148,180,204,0.16)]">
+          <div className="md:col-span-2 rounded-xl overflow-hidden bg-[#dbe9ed] border border-[#b9cdd2]">
             <svg viewBox="0 0 600 440" className="w-full h-auto min-h-[240px] sm:min-h-[300px] max-h-[380px]">
-              <rect width="600" height="440" fill="#020617" />
+              <defs>
+                <pattern id="domesticOceanGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+                  <path d="M 0 24 Q 12 15 24 24 T 48 24" fill="none" stroke="#b9d2d8" strokeWidth="1.2" />
+                  <path d="M 24 0 Q 15 12 24 24 Q 33 36 24 48" fill="none" stroke="#c8dde1" strokeWidth="1" />
+                </pattern>
+              </defs>
+              <rect width="600" height="440" fill="#dbe9ed" />
+              <rect width="600" height="440" fill="url(#domesticOceanGrid)" />
+              <g pointerEvents="none">
+                {regionsList.map((reg) => (
+                  <polygon
+                    key={`coast-${reg.id}`}
+                    points={reg.svgPolygon}
+                    fill="none"
+                    stroke="#fffdf6"
+                    strokeWidth={activeRegion?.id === reg.id ? 12 : 9}
+                    strokeLinejoin="round"
+                  />
+                ))}
+              </g>
               {regionsList.map((reg) => {
                 const isSel = activeRegion?.id === reg.id;
                 const queued = draftOrders.regionActions?.find(
@@ -373,17 +414,19 @@ export function WorldAndDomesticMap() {
                     <polygon
                       points={reg.svgPolygon}
                       fill={getRegionFill(reg.control, reg.discontent)}
-                      fillOpacity={isSel ? 0.88 : 0.65}
-                      stroke={isSel ? "#fbbf24" : "#e2e8f0"}
-                      strokeWidth={isSel ? 3 : 1.5}
+                      fillOpacity={isSel ? 0.76 : 0.62}
+                      stroke={isSel ? "#8a5a16" : "#4a3b26"}
+                      strokeWidth={isSel ? 3.5 : 2}
+                      strokeLinejoin="round"
                     />
                     <text
                       x={reg.labelX}
                       y={reg.labelY}
                       textAnchor="middle"
-                      fill="#fff"
+                      fill="#111111"
                       fontSize="13"
-                      fontWeight="700"
+                      fontWeight="800"
+                      style={{ textShadow: "0 1px 0 rgba(255,253,246,0.95)" }}
                     >
                       {reg.shortName}
                     </text>
@@ -391,8 +434,10 @@ export function WorldAndDomesticMap() {
                       x={reg.labelX}
                       y={reg.labelY + 16}
                       textAnchor="middle"
-                      fill="#fde68a"
+                      fill="#111111"
                       fontSize="11"
+                      fontWeight="700"
+                      style={{ textShadow: "0 1px 0 rgba(255,253,246,0.95)" }}
                     >
                       Kiểm soát {reg.control.toFixed(0)}% • SL {reg.baseOutput}
                       {queued ? " ✓" : ""}

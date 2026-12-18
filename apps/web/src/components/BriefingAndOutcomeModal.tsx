@@ -1,9 +1,10 @@
 import React from "react";
 import { EVENT_CATALOG, VICTORY_GOAL_LABELS_VI } from "@quoc-gia/shared";
-import { Award, Check, Download, Infinity as InfinityIcon, Newspaper, Skull, X } from "lucide-react";
+import { Award, Download, Infinity as InfinityIcon, Newspaper, Skull, X } from "lucide-react";
 import { useGameStore } from "../store/useGameStore.js";
 import { describeEventEffects } from "../utils/metricEffects.js";
 import { MetricHelp } from "./MetricHelp.js";
+import { metricToneClass, previousMetricValue } from "../utils/metricTone.js";
 
 const COLLAPSE_REASON_VI: Record<string, string> = {
   coup: "Đảo chính quân sự lật đổ nội các",
@@ -93,7 +94,7 @@ export function BriefingAndOutcomeModal() {
                       </div>
                       <div className="text-[#75634c]">
                         GDP {n.macro.gdp.toFixed(0)} tỷ • Ổn định{" "}
-                        {n.macro.stability.toFixed(0)} • Kỳ lân {n.industrial.unicorns}
+                        {n.macro.stability.toFixed(0)} • Tập đoàn kỳ lân {n.industrial.unicorns}
                       </div>
                     </div>
                   </div>
@@ -137,6 +138,9 @@ export function BriefingAndOutcomeModal() {
   if (!showBriefingModal) return null;
 
   const rep = me.economy.lastFiscalReport;
+  const prevTradeBalance = previousMetricValue(me, "tradeBalance");
+  const taxRevenueValue = rep.taxRevenue - rep.corruptionLeak;
+  const tradeBalanceValue = rep.tradeNetRevenue + rep.tariffRevenue;
 
   return (
     <div className="fixed inset-0 z-40 bg-[#3a2e1f]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
@@ -189,8 +193,13 @@ export function BriefingAndOutcomeModal() {
                   Thu thuế (sau thất thoát):
                   <MetricHelp metric="taxRevenue" />
                 </span>
-                <span className="text-[#3f6a45] font-bold whitespace-nowrap">
-                  +{(rep.taxRevenue - rep.corruptionLeak).toFixed(1)} tỷ
+                <span
+                  className={`font-bold whitespace-nowrap ${metricToneClass(
+                    "taxRevenue",
+                    taxRevenueValue
+                  )}`}
+                >
+                  +{taxRevenueValue.toFixed(1)} tỷ
                 </span>
               </div>
               <div className="flex justify-between gap-2">
@@ -199,14 +208,14 @@ export function BriefingAndOutcomeModal() {
                   <MetricHelp metric="tradeBalance" />
                 </span>
                 <span
-                  className={`font-bold whitespace-nowrap ${
-                    rep.tradeNetRevenue + rep.tariffRevenue >= 0
-                      ? "text-[#3f6a45]"
-                      : "text-[#a63a2b]"
-                  }`}
+                  className={`font-bold whitespace-nowrap ${metricToneClass(
+                    "tradeBalance",
+                    tradeBalanceValue,
+                    prevTradeBalance
+                  )}`}
                 >
-                  {rep.tradeNetRevenue + rep.tariffRevenue >= 0 ? "+" : ""}
-                  {(rep.tradeNetRevenue + rep.tariffRevenue).toFixed(1)} tỷ
+                  {tradeBalanceValue >= 0 ? "+" : ""}
+                  {tradeBalanceValue.toFixed(1)} tỷ
                 </span>
               </div>
               <div className="flex justify-between gap-2 border-t border-[#dccfae] pt-1">
@@ -215,9 +224,10 @@ export function BriefingAndOutcomeModal() {
                   <MetricHelp metric="fiscalNetBalance" />
                 </span>
                 <span
-                  className={`font-extrabold whitespace-nowrap ${
-                    rep.netBalance >= 0 ? "text-[#3f6a45]" : "text-[#a63a2b]"
-                  }`}
+                  className={`font-extrabold whitespace-nowrap ${metricToneClass(
+                    "fiscalNetBalance",
+                    rep.netBalance
+                  )}`}
                 >
                   {rep.netBalance >= 0 ? "+" : ""}
                   {rep.netBalance.toFixed(1)} tỷ
@@ -275,7 +285,7 @@ export function BriefingAndOutcomeModal() {
                             onClick={() =>
                               chooseDilemmaOption(card.eventId, opt.id)
                             }
-                            className={`w-full text-left p-3 rounded-xl border transition flex items-start justify-between gap-3 ${
+                            className={`relative w-full text-left p-3 rounded-xl border transition flex items-start justify-between gap-3 ${
                               isPicked
                                 ? "bg-[#efe0b8] border-[#c89a4a] text-[#3b2f1d] shadow-[inset_0_0_0_1px_rgba(200,154,74,0.25)]"
                                 : "bg-[#fffdf7] border-[#dccfae] hover:border-[#c8a86a] hover:bg-[#fff9ec] text-[#4a3b28]"
@@ -326,9 +336,13 @@ export function BriefingAndOutcomeModal() {
                               )}
                             </div>
                             {isPicked && (
-                              <span className="px-2.5 py-1 rounded-md bg-[#d8b86a] text-[#3a2a10] text-xs font-extrabold flex items-center gap-1 shrink-0 border border-[#c79a4a] shadow-sm">
-                                <Check className="w-3.5 h-3.5" />
-                                Đã ký
+                              <span
+                                role="img"
+                                aria-label="Đã duyệt"
+                                title="Đã duyệt"
+                                className="approval-stamp"
+                              >
+                                ĐÃ DUYỆT
                               </span>
                             )}
                           </button>

@@ -46,7 +46,7 @@ body::before {
 }
 #root { min-height: 100vh; position: relative; }
 
-.font-display { font-family: "Chakra Petch", "Be Vietnam Pro", sans-serif; letter-spacing: 0.01em; }
+.font-display { font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif; letter-spacing: 0.01em; }
 
 .app-shell { position: relative; isolation: isolate; }
 .app-shell::after {
@@ -352,6 +352,47 @@ button, [role="button"], select, input, textarea { -webkit-tap-highlight-color: 
 .paper-theme input[type="number"],
 .paper-theme input[type="password"],
 .paper-theme textarea { color: #3b2f1d; background-color: #fffdf7; border-color: #d6c7a2; }
+
+/* Semantic number tones: acceptable / alarming / improving / unchanged. */
+.num-good { color: #2f7a4d !important; }
+.num-acceptable { color: #a8781b !important; }
+.num-alarming { color: #b3261e !important; }
+.num-neutral { color: #1f1b16 !important; }
+/* Equal specificity to the dark-utility overrides above, declared later so it wins. */
+.paper-theme .num-good { color: #2f7a4d !important; }
+.paper-theme .num-acceptable { color: #a8781b !important; }
+.paper-theme .num-alarming { color: #b3261e !important; }
+.paper-theme .num-neutral { color: #1f1b16 !important; }
+.ink-strong { color: #000000 !important; font-weight: 800; }
+.paper-theme .ink-strong { color: #000000 !important; }
+
+/* Red approval stamp that drops onto a signed decision. */
+@keyframes stampIn {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.4) rotate(-26deg); }
+  55% { opacity: 1; transform: translate(-50%, -50%) scale(0.88) rotate(-10deg); }
+  75% { transform: translate(-50%, -50%) scale(1.04) rotate(-14deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-12deg); }
+}
+.approval-stamp {
+  position: absolute;
+  top: 50%;
+  left: 72%;
+  z-index: 2;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  transform-origin: center;
+  padding: 4px 10px;
+  border: 3px double #b3261e;
+  border-radius: 6px;
+  color: #b3261e;
+  background: rgba(255, 253, 246, 0.72);
+  box-shadow: 0 2px 0 rgba(179, 38, 30, 0.18);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: stampIn 0.52s cubic-bezier(0.18, 0.9, 0.24, 1) both;
+}
 
 /* Parchment scroll overlay for the briefing modal */
 .paper-scroll-wrap { position: relative; }
