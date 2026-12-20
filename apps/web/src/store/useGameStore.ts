@@ -33,7 +33,7 @@ import {
 } from "../storage/saveRepository.js";
 
 export type AppMode = "menu" | "offline" | "online-lobby" | "online-playing";
-export type GovernanceTabId = "overview" | "economy" | "trade" | "cabinet" | "laws";
+export type GovernanceTabId = "overview" | "economy" | "trade" | "cabinet" | "laws" | "society";
 
 const RECONNECT_STORAGE_KEY = "qgtb_online_session";
 
@@ -107,6 +107,9 @@ export interface GameStoreState {
   }) => void;
   updateDraftOrders: (patch: Partial<NationTurnOrders>) => void;
   chooseDilemmaOption: (eventId: string, optionId: string) => void;
+  toggleJoinInternationalOrg: (orgId: string) => void;
+  toggleLeaveInternationalOrg: (orgId: string) => void;
+  setSocialPolicy: (patch: { ethnicPolicy?: "balanced"|"support_kinh_do"|"support_mien_nui"|"support_hai_dao"; religionPolicy?: "balanced"|"support_thuan_nhien"|"support_tin_nguong_dan_gian"|"support_khai_sang"; familySupport?: boolean; educationBoost?: boolean; greenTransition?: boolean; }) => void;
   endOfflineTurn: () => Promise<void>;
   sendDiplomaticProposal: (proposal: NewDiplomaticProposal) => void;
   respondToProposal: (proposalId: string, accepted: boolean) => void;
@@ -400,6 +403,47 @@ export const useGameStore = create<GameStoreState>((set, get) => {
             [eventId]: optionId,
           },
         },
+      });
+    },
+
+    toggleJoinInternationalOrg: (orgId) => {
+      set((s) => {
+        const world = s.world; if (!world) return {};
+        const me = world.nations[s.myNationId] as any; if (!me) return {};
+        const memberships = new Set(((me.international?.memberships) ?? []).map((m: any) => m.orgId));
+        const join = new Set((s.draftOrders.joinInternationalOrgIds ?? []) as string[]);
+        const leave = new Set((s.draftOrders.leaveInternationalOrgIds ?? []) as string[]);
+        if (memberships.has(orgId)) return {};
+        if (join.has(orgId)) join.delete(orgId); else { join.add(orgId); leave.delete(orgId); }
+        return { draftOrders: { ...s.draftOrders, joinInternationalOrgIds: Array.from(join) as any, leaveInternationalOrgIds: Array.from(leave) as any } };
+      });
+    },
+    toggleLeaveInternationalOrg: (orgId) => {
+      set((s) => {
+        const world = s.world; if (!world) return {};
+        const me = world.nations[s.myNationId] as any; if (!me) return {};
+        const memberships = new Set(((me.international?.memberships) ?? []).map((m: any) => m.orgId));
+        const join = new Set((s.draftOrders.joinInternationalOrgIds ?? []) as string[]);
+        const leave = new Set((s.draftOrders.leaveInternationalOrgIds ?? []) as string[]);
+        if (!memberships.has(orgId)) return {};
+        if (leave.has(orgId)) leave.delete(orgId); else { leave.add(orgId); join.delete(orgId); }
+        return { draftOrders: { ...s.draftOrders, joinInternationalOrgIds: Array.from(join) as any, leaveInternationalOrgIds: Array.from(leave) as any } };
+      });
+    },
+    setSocialPolicy: (patch) => {
+      set((s) => {
+        const socialPrograms = { ...(s.draftOrders.socialPrograms ?? {}) } as any;
+        if (patch.familySupport !== undefined) socialPrograms.familySupport = patch.familySupport;
+        if (patch.educationBoost !== undefined) socialPrograms.educationBoost = patch.educationBoost;
+        if (patch.greenTransition !== undefined) socialPrograms.greenTransition = patch.greenTransition;
+        return {
+          draftOrders: {
+            ...s.draftOrders,
+            socialPrograms,
+            ...(patch.ethnicPolicy ? { ethnicPolicy: patch.ethnicPolicy } : {}),
+            ...(patch.religionPolicy ? { religionPolicy: patch.religionPolicy } : {}),
+          } as any,
+        };
       });
     },
 

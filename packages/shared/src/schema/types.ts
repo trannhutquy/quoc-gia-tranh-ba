@@ -29,6 +29,59 @@ export const VictoryGoalIdSchema = z.enum([
 ]);
 export type VictoryGoalId = z.infer<typeof VictoryGoalIdSchema>;
 
+export const InternationalOrgIdSchema = z.enum([
+  "un",
+  "wto",
+  "imf",
+  "world_bank",
+  "who",
+  "unesco",
+  "ilo",
+  "unfccc",
+  "g20",
+  "apec",
+  "asean_plus",
+  "iaea",
+  "isa",
+  "ida",
+  "gsc",
+]);
+export type InternationalOrgId = z.infer<typeof InternationalOrgIdSchema>;
+
+export const EthnicGroupIdSchema = z.enum(["kinh_do", "mien_nui", "hai_dao"]);
+export type EthnicGroupId = z.infer<typeof EthnicGroupIdSchema>;
+export const ReligionIdSchema = z.enum(["thuan_nhien", "tin_nguong_dan_gian", "khai_sang"]);
+export type ReligionId = z.infer<typeof ReligionIdSchema>;
+
+export const SocialGroupStateSchema = z.object({
+  id: z.string(),
+  nameVi: z.string(),
+  populationShare: z.number(),
+  satisfaction: z.number(),
+});
+export type SocialGroupState = z.infer<typeof SocialGroupStateSchema>;
+
+export const InternationalMembershipSchema = z.object({
+  orgId: InternationalOrgIdSchema,
+  joinedTurn: z.number().int(),
+});
+export type InternationalMembership = z.infer<typeof InternationalMembershipSchema>;
+
+export const SocialPolicyActionSchema = z.enum([
+  "none",
+  "family_support",
+  "family_restrict",
+  "education_boost",
+  "green_transition",
+  "pollution_control",
+]);
+export type SocialPolicyAction = z.infer<typeof SocialPolicyActionSchema>;
+
+export const EthnicPolicyActionSchema = z.enum(["balanced", "support_kinh_do", "support_mien_nui", "support_hai_dao"]);
+export type EthnicPolicyAction = z.infer<typeof EthnicPolicyActionSchema>;
+export const ReligionPolicyActionSchema = z.enum(["balanced", "support_thuan_nhien", "support_tin_nguong_dan_gian", "support_khai_sang"]);
+export type ReligionPolicyAction = z.infer<typeof ReligionPolicyActionSchema>;
+
 export const VICTORY_GOAL_LABELS_VI: Record<
   VictoryGoalId,
   { title: string; summary: string }
@@ -242,6 +295,13 @@ export const NationStateSchema = z.object({
     deficitStreak: z.number(),
     bankruptStreak: z.number(),
     lowApprovalStreak: z.number(),
+    population: z.number().default(50),
+    populationGrowth: z.number().default(0.8),
+    fertilityRate: z.number().default(2.1),
+    education: z.number().default(55),
+    pollution: z.number().default(35),
+    gdpPerCapita: z.number().default(18),
+    ppp: z.number().default(900),
   }),
   commodities: z.object({
     food: CommodityMetricSchema,
@@ -280,6 +340,9 @@ export const NationStateSchema = z.object({
       programSpend: z.number(),
       debtInterest: z.number(),
       netBalance: z.number(),
+      internationalOrgDues: z.number().default(0),
+      carbonTax: z.number().default(0),
+      socialProgramSpend: z.number().default(0),
     }),
   }),
   industrial: z.object({
@@ -307,6 +370,15 @@ export const NationStateSchema = z.object({
   policies: z.object({
     enacted: z.array(z.string()),
   }),
+  international: z.object({
+    memberships: z.array(InternationalMembershipSchema).default([]),
+  }).default({ memberships: [] }),
+  social: z.object({
+    ethnicGroups: z.array(SocialGroupStateSchema).default([]),
+    religions: z.array(SocialGroupStateSchema).default([]),
+    lastEthnicPolicy: EthnicPolicyActionSchema.default("balanced"),
+    lastReligionPolicy: ReligionPolicyActionSchema.default("balanced"),
+  }).default({ ethnicGroups: [], religions: [], lastEthnicPolicy: "balanced", lastReligionPolicy: "balanced" }),
   media: z.object({
     censorship: z.number(),
     trust: z.number(),
@@ -592,6 +664,17 @@ export const NationTurnOrdersSchema = z.object({
     })
     .optional(),
   eventChoices: z.record(z.string(), z.string()).optional(),
+  joinInternationalOrgIds: z.array(InternationalOrgIdSchema).optional(),
+  leaveInternationalOrgIds: z.array(InternationalOrgIdSchema).optional(),
+  socialPrograms: z
+    .object({
+      familySupport: z.boolean().optional(),
+      educationBoost: z.boolean().optional(),
+      greenTransition: z.boolean().optional(),
+    })
+    .optional(),
+  ethnicPolicy: EthnicPolicyActionSchema.optional(),
+  religionPolicy: ReligionPolicyActionSchema.optional(),
 });
 export type NationTurnOrders = z.infer<typeof NationTurnOrdersSchema>;
 

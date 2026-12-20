@@ -20,7 +20,7 @@ describe("Task 1: PRNG, Catalogs, World Creation & Save Validation", () => {
   it("ships complete Vietnamese catalogs (10 nations, >=25 ministers, 24 policies, >=65 events)", () => {
     expect(NATION_TEMPLATES).toHaveLength(10);
     expect(MINISTER_POOL.length).toBeGreaterThanOrEqual(25);
-    expect(POLICY_CATALOG).toHaveLength(24);
+    expect(POLICY_CATALOG.length).toBeGreaterThanOrEqual(29);
     expect(EVENT_CATALOG.length).toBeGreaterThanOrEqual(65);
   });
 

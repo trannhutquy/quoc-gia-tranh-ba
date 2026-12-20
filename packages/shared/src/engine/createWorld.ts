@@ -1,4 +1,4 @@
-import { EVENT_CATALOG } from "../data/eventsCatalog.js";
+﻿import { EVENT_CATALOG } from "../data/eventsCatalog.js";
 import { getInitialCabinetForNation } from "../data/ministersAndLaws.js";
 import { NATION_TEMPLATES, NationTemplate } from "../data/nationsCatalog.js";
 import { mulberry32, RngHandle } from "../rng.js";
@@ -160,6 +160,13 @@ function buildInitialNation(
       deficitStreak: 0,
       bankruptStreak: 0,
       lowApprovalStreak: 0,
+      population: Number((Object.values(regions).reduce((acc, r) => acc + r.population, 0) / 1000).toFixed(1)),
+      populationGrowth: 0.8,
+      fertilityRate: 2.1,
+      education: 52 + (tpl.baseCoreTech > 55 ? 8 : 0),
+      pollution: 38,
+      gdpPerCapita: 0,
+      ppp: 0,
     },
     commodities,
     regions,
@@ -192,6 +199,9 @@ function buildInitialNation(
         programSpend: 6,
         debtInterest: 5,
         netBalance: -1,
+        internationalOrgDues: 0,
+        carbonTax: 0,
+        socialProgramSpend: 0,
       },
     },
     industrial: {
@@ -216,14 +226,31 @@ function buildInitialNation(
     policies: {
       enacted: [],
     },
+    international: {
+      memberships: [],
+    },
+    social: {
+      ethnicGroups: [
+        { id: "kinh_do", nameVi: "Nhóm Kinh Đô", populationShare: 0.58, satisfaction: 62 },
+        { id: "mien_nui", nameVi: "Nhóm Miền Núi", populationShare: 0.24, satisfaction: 58 },
+        { id: "hai_dao", nameVi: "Nhóm Hải Đảo", populationShare: 0.18, satisfaction: 60 },
+      ],
+      religions: [
+        { id: "thuan_nhien", nameVi: "Đạo Thuần Nhiên", populationShare: 0.46, satisfaction: 63 },
+        { id: "tin_nguong_dan_gian", nameVi: "Tín ngưỡng Dân gian", populationShare: 0.34, satisfaction: 60 },
+        { id: "khai_sang", nameVi: "Giáo hội Khai Sáng", populationShare: 0.20, satisfaction: 57 },
+      ],
+      lastEthnicPolicy: "balanced",
+      lastReligionPolicy: "balanced",
+    },
     media: {
       censorship: setup.regime === "oneParty" ? 65 : 25,
       trust: setup.regime === "oneParty" ? 48 : 62,
       headlines: [
         {
           id: `init-hl-${tpl.id}`,
-          outlet: "Nhật báo Quốc gia",
-          text: `${setup.name} bước vào nhiệm kỳ mới tại Thủ đô ${setup.capital} với kỳ vọng bứt phá.`,
+          outlet: "Nhß║¡t b├ío Quß╗æc gia",
+          text: `${setup.name} b╞░ß╗¢c v├áo nhiß╗çm kß╗│ mß╗¢i tß║íi Thß╗º ─æ├┤ ${setup.capital} vß╗¢i kß╗│ vß╗ìng bß╗⌐t ph├í.`,
           tone: "praise",
           turn: 1,
         },
@@ -260,11 +287,13 @@ function buildInitialNation(
       {
         turn: 1,
         category: "policy",
-        text: `Chính phủ mới của ${setup.name} chính thức tuyên thệ tại ${setup.capital}.`,
+        text: `Ch├¡nh phß╗º mß╗¢i cß╗ºa ${setup.name} ch├¡nh thß╗⌐c tuy├¬n thß╗ç tß║íi ${setup.capital}.`,
       },
     ],
   };
 
+  nation.macro.gdpPerCapita = Number((nation.macro.gdp / Math.max(1, nation.macro.population)).toFixed(2));
+  nation.macro.ppp = Number((nation.macro.gdp * (1 + (nation.macro.education - 50) / 200) * 0.95).toFixed(1));
   nation.events.hand = drawEventCardsForNation(nation, rng, 2);
   return nation;
 }
@@ -348,7 +377,7 @@ export function createInitialWorld(options: CreateWorldOptions): WorldState {
       {
         turn: 1,
         category: "diplomacy",
-        text: `Trật tự khu vực ${options.nationCount} quốc gia bước vào Năm 1, Quý 1 với nhu cầu giao thương sôi động.`,
+        text: `Trß║¡t tß╗▒ khu vß╗▒c ${options.nationCount} quß╗æc gia b╞░ß╗¢c v├áo N─âm 1, Qu├╜ 1 vß╗¢i nhu cß║ºu giao th╞░╞íng s├┤i ─æß╗Öng.`,
       },
     ],
   };

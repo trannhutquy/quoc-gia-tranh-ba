@@ -11,6 +11,7 @@ import {
   POLICY_CATALOG,
   SpyMissionType,
   VICTORY_GOAL_LABELS_VI,
+  INTERNATIONAL_ORGS,
 } from "@quoc-gia/shared";
 import {
   ArrowRightLeft,
@@ -21,6 +22,7 @@ import {
   Shield,
   Swords,
   Users,
+  Globe,
 } from "lucide-react";
 import { GovernanceTabId, useGameStore } from "../store/useGameStore.js";
 import { MetricHelp } from "./MetricHelp.js";
@@ -116,6 +118,23 @@ export function GovernanceTabs() {
     }
   };
 
+  const toggleJoinOrg = (orgId: string) => {
+    const memberships = new Set((((me as any).international?.memberships) ?? []).map((m: any) => m.orgId));
+    const join = new Set((draftOrders.joinInternationalOrgIds ?? []) as string[]);
+    const leave = new Set((draftOrders.leaveInternationalOrgIds ?? []) as string[]);
+    if (memberships.has(orgId)) return;
+    if (join.has(orgId)) join.delete(orgId); else { join.add(orgId); leave.delete(orgId); }
+    updateDraftOrders({ joinInternationalOrgIds: Array.from(join) as any, leaveInternationalOrgIds: Array.from(leave) as any });
+  };
+  const toggleLeaveOrg = (orgId: string) => {
+    const memberships = new Set((((me as any).international?.memberships) ?? []).map((m: any) => m.orgId));
+    const join = new Set((draftOrders.joinInternationalOrgIds ?? []) as string[]);
+    const leave = new Set((draftOrders.leaveInternationalOrgIds ?? []) as string[]);
+    if (!memberships.has(orgId)) return;
+    if (leave.has(orgId)) leave.delete(orgId); else { leave.add(orgId); join.delete(orgId); }
+    updateDraftOrders({ joinInternationalOrgIds: Array.from(join) as any, leaveInternationalOrgIds: Array.from(leave) as any });
+  };
+
   const queueMinisterAction = (
     ministry: MinistryId,
     action: "reward" | "replace" | "purge"
@@ -134,6 +153,7 @@ export function GovernanceTabs() {
     { id: "trade", label: "Giao thương & Khối", icon: <ArrowRightLeft className="w-4 h-4" /> },
     { id: "cabinet", label: "Nội các & Phe", icon: <Users className="w-4 h-4" /> },
     { id: "laws", label: "Luật & Điệp vụ", icon: <Scale className="w-4 h-4" /> },
+    { id: "society", label: "Xã hội & Quốc tế", icon: <Globe className="w-4 h-4" /> },
   ];
 
   return (
@@ -1264,6 +1284,17 @@ export function GovernanceTabs() {
                           </span>
                         </div>
                         <p className="text-[#93a8bc] mt-1">{pol.description}</p>
+                        {(pol.prosVi?.length || pol.consVi?.length) ? (
+                          <div className="mt-2 grid grid-cols-1 gap-1 text-[11px]">
+                            {(pol.prosVi ?? []).map((t: string) => <div key={t} className="text-emerald-300">Lợi: {t}</div>)}
+                            {(pol.consVi ?? []).map((t: string) => <div key={t} className="text-rose-300">Hại: {t}</div>)}
+                          </div>
+                        ) : (
+                          <div className="mt-2 grid grid-cols-1 gap-1 text-[11px]">
+                            <div className="text-emerald-300">Lợi: có lợi ích theo đúng mục tiêu chính sách.</div>
+                            <div className="text-rose-300">Hại: tốn vốn chính trị/ngân sách hoặc tạo đánh đổi.</div>
+                          </div>
+                        )}
                       </div>
                       <div className="flex items-center justify-between pt-1">
                         <span className="text-[11px] text-[#93a8bc]">
@@ -1290,6 +1321,96 @@ export function GovernanceTabs() {
                               ? "Đã Ký Ban hành ✓"
                               : "Ban Hành"}
                         </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+        {activeTab === "society" && (
+          <div className="space-y-4 text-xs">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+              <div className="bg-[#08131f] border border-[rgba(148,180,204,0.16)] rounded-xl p-3"><div className="text-[#93a8bc]">Dân số</div><div className="font-bold">{((me.macro as any).population ?? 0).toFixed(1)} triệu</div></div>
+              <div className="bg-[#08131f] border border-[rgba(148,180,204,0.16)] rounded-xl p-3"><div className="text-[#93a8bc]">Tỷ lệ sinh</div><div className="font-bold">{((me.macro as any).fertilityRate ?? 0).toFixed(2)} (thay thế 2.1)</div></div>
+              <div className="bg-[#08131f] border border-[rgba(148,180,204,0.16)] rounded-xl p-3"><div className="text-[#93a8bc]">GDP/người</div><div className="font-bold">{((me.macro as any).gdpPerCapita ?? 0).toFixed(2)}</div></div>
+              <div className="bg-[#08131f] border border-[rgba(148,180,204,0.16)] rounded-xl p-3"><div className="text-[#93a8bc]">PPP</div><div className="font-bold">{((me.macro as any).ppp ?? 0).toFixed(1)}</div></div>
+              <div className="bg-[#08131f] border border-[rgba(148,180,204,0.16)] rounded-xl p-3"><div className="text-[#93a8bc]">Học vấn</div><div className="font-bold">{((me.macro as any).education ?? 0).toFixed(1)}/100</div></div>
+              <div className="bg-[#08131f] border border-[rgba(148,180,204,0.16)] rounded-xl p-3"><div className="text-[#93a8bc]">Ô nhiễm</div><div className={`font-bold ${((me.macro as any).pollution ?? 0) >= 70 ? 'text-rose-300' : ((me.macro as any).pollution ?? 0) >= 50 ? 'text-amber-300' : 'text-emerald-300'}`}>{((me.macro as any).pollution ?? 0).toFixed(1)}/100</div></div>
+              <div className="bg-[#08131f] border border-[rgba(148,180,204,0.16)] rounded-xl p-3"><div className="text-[#93a8bc]">Thuế carbon/quý</div><div className="font-bold text-rose-300">{((me.economy.lastFiscalReport as any).carbonTax ?? 0).toFixed(2)} tỷ</div></div>
+              <div className="bg-[#08131f] border border-[rgba(148,180,204,0.16)] rounded-xl p-3"><div className="text-[#93a8bc]">Phí tổ chức QT</div><div className="font-bold">{((me.economy.lastFiscalReport as any).internationalOrgDues ?? 0).toFixed(2)} tỷ</div></div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-2">
+              <div className="font-bold text-[#f3d489] text-sm">Chính sách kinh tế - xã hội (mỗi lựa chọn có lợi và hại)</div>
+              <label className="flex gap-2 items-start"><input type="checkbox" checked={!!draftOrders.socialPrograms?.familySupport} onChange={(e)=>updateDraftOrders({ socialPrograms: { ...(draftOrders.socialPrograms??{}), familySupport: e.target.checked } as any })} /><span><b>Hỗ trợ gia đình</b> <span className="text-emerald-300">Lợi: +tỷ lệ sinh, +ủng hộ.</span> <span className="text-rose-300">Hại: tốn ngân sách mỗi quý.</span></span></label>
+              <label className="flex gap-2 items-start"><input type="checkbox" checked={!!draftOrders.socialPrograms?.educationBoost} onChange={(e)=>updateDraftOrders({ socialPrograms: { ...(draftOrders.socialPrograms??{}), educationBoost: e.target.checked } as any })} /><span><b>Đầu tư giáo dục</b> <span className="text-emerald-300">Lợi: +học vấn, +năng suất/GDP dài hạn.</span> <span className="text-rose-300">Hại: tốn ngân sách, hiệu quả chậm.</span></span></label>
+              <label className="flex gap-2 items-start"><input type="checkbox" checked={!!draftOrders.socialPrograms?.greenTransition} onChange={(e)=>updateDraftOrders({ socialPrograms: { ...(draftOrders.socialPrograms??{}), greenTransition: e.target.checked } as any })} /><span><b>Chuyển đổi xanh</b> <span className="text-emerald-300">Lợi: -ô nhiễm, giảm thuế carbon quốc tế.</span> <span className="text-rose-300">Hại: tốn chi phí, -tăng trưởng ngắn hạn.</span></span></label>
+              <div className="text-[#93a8bc] text-[11px]">Ô nhiễm cao sẽ bị thuế carbon quốc tế trừ ngân khố mỗi quý.</div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-2">
+                <div className="font-bold text-[#f3d489]">Dân tộc</div>
+                <div className="text-[#93a8bc]">Ưu tiên một nhóm: +hài lòng nhóm đó nhưng -hài lòng nhóm khác. Căng thẳng cao làm giảm Ổn định.</div>
+                <select className="field-input w-full" value={(draftOrders.ethnicPolicy ?? ((me as any).social?.lastEthnicPolicy ?? 'balanced')) as any} onChange={(e)=>updateDraftOrders({ ethnicPolicy: e.target.value as any })}>
+                  <option value="balanced">Cân bằng (lợi: ổn định lâu dài / hại: không có lợi ích nhanh)</option>
+                  <option value="support_kinh_do">Ưu tiên Nhóm Kinh Đô (lợi: +hài lòng / hại: -nhóm khác)</option>
+                  <option value="support_mien_nui">Ưu tiên Nhóm Miền Núi (lợi: +hài lòng / hại: -nhóm khác)</option>
+                  <option value="support_hai_dao">Ưu tiên Nhóm Hải Đảo (lợi: +hài lòng / hại: -nhóm khác)</option>
+                </select>
+                {(((me as any).social?.ethnicGroups) ?? []).map((g:any)=> (
+                  <div key={g.id} className="flex justify-between gap-2 border-b border-[rgba(148,180,204,0.08)] pb-1"><span>{g.nameVi} ({Math.round((g.populationShare??0)*100)}%)</span><span className={metricToneClass('approval', g.satisfaction)}>{Number(g.satisfaction).toFixed(1)}</span></div>
+                ))}
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-2">
+                <div className="font-bold text-[#f3d489]">Tôn giáo</div>
+                <div className="text-[#93a8bc]">Nhượng bộ một tôn giáo có thể làm nhóm khác bất mãn. Căng thẳng cao làm giảm Ổn định/Ủng hộ.</div>
+                <select className="field-input w-full" value={(draftOrders.religionPolicy ?? ((me as any).social?.lastReligionPolicy ?? 'balanced')) as any} onChange={(e)=>updateDraftOrders({ religionPolicy: e.target.value as any })}>
+                  <option value="balanced">Cân bằng (lợi: giảm xung đột / hại: thiếu lợi ích nhanh)</option>
+                  <option value="support_thuan_nhien">Ưu tiên Đạo Thuần Nhiên (lợi: +hài lòng / hại: -nhóm khác)</option>
+                  <option value="support_tin_nguong_dan_gian">Ưu tiên Tín ngưỡng Dân gian (lợi: +hài lòng / hại: -nhóm khác)</option>
+                  <option value="support_khai_sang">Ưu tiên Giáo hội Khai Sáng (lợi: +hài lòng / hại: -nhóm khác)</option>
+                </select>
+                {(((me as any).social?.religions) ?? []).map((g:any)=> (
+                  <div key={g.id} className="flex justify-between gap-2 border-b border-[rgba(148,180,204,0.08)] pb-1"><span>{g.nameVi} ({Math.round((g.populationShare??0)*100)}%)</span><span className={metricToneClass('approval', g.satisfaction)}>{Number(g.satisfaction).toFixed(1)}</span></div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-[#08131f] border border-[rgba(148,180,204,0.16)] space-y-2.5">
+              <div className="font-bold text-[#f3d489] text-sm">Tổ chức quốc tế (15 tổ chức)</div>
+              <div className="text-[#93a8bc]">Gia nhập tốn Vốn chính trị. Mỗi tổ chức có lợi ích và bất lợi mỗi quý. UNFCCC giúp giảm thuế carbon khi ô nhiễm cao.</div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {INTERNATIONAL_ORGS.map((org) => {
+                  const joined = (((me as any).international?.memberships ?? []) as any[]).some((m:any)=>m.orgId===org.id);
+                  const willJoin = ((draftOrders.joinInternationalOrgIds ?? []) as any[]).includes(org.id);
+                  const willLeave = ((draftOrders.leaveInternationalOrgIds ?? []) as any[]).includes(org.id);
+                  return (
+                    <div key={org.id} className={`p-3 rounded-xl border ${joined ? 'bg-emerald-950/25 border-[#62d394]/35' : 'bg-[#0b1c2e]/86 border-[rgba(148,180,204,0.16)]'}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-[#f4f8fc]">{org.nameVi} <span className="text-[#93a8bc]">({org.shortName})</span></div>
+                          <div className="text-[#93a8bc] mt-1">{org.descriptionVi}</div>
+                        </div>
+                        <div className="text-[11px] text-[#f3d489] shrink-0">Gia nhập: {org.joinPoliticalCost} VCT</div>
+                      </div>
+                      <div className="mt-2 text-[11px] space-y-1">
+                        <div className="text-emerald-300">Lợi: {org.benefitsVi.join(' • ')}</div>
+                        <div className="text-rose-300">Hại: {org.drawbacksVi.join(' • ')}</div>
+                        <div className="text-[#93a8bc]">Phí duy trì/quý: {org.quarterlyTreasuryCost} tỷ + {org.quarterlyPoliticalCost} VCT</div>
+                      </div>
+                      <div className="mt-2">
+                        {!joined ? (
+                          <button type="button" onClick={()=>toggleJoinOrg(org.id as any)} className={`px-2.5 py-1 rounded-lg font-bold text-[11px] ${willJoin ? 'bg-[#e7b85a] text-[#1a1407]' : 'bg-[#13273d] hover:bg-slate-700 text-[#f3d489]'}`}>
+                            {willJoin ? 'Đã chọn gia nhập (bấm để hủy)' : 'Gia nhập'}
+                          </button>
+                        ) : (
+                          <button type="button" onClick={()=>toggleLeaveOrg(org.id as any)} className={`px-2.5 py-1 rounded-lg font-bold text-[11px] ${willLeave ? 'bg-red-600 text-white' : 'bg-emerald-600/30 text-[#a5f0c7]'}`}>
+                            {willLeave ? 'Sẽ rút khỏi tổ chức' : 'Đang là thành viên (Rút)'}
+                          </button>
+                        )}
                       </div>
                     </div>
                   );

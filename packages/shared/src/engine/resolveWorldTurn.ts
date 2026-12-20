@@ -8,6 +8,7 @@ import {
   resolveEventChoicesForNation,
 } from "./eventResolver.js";
 import { resolvePoliticsAndScoring } from "./politicsAndVictory.js";
+import { resolveSocialAndInternationalTurn } from "./socialAndInternational.js";
 import { canNationJoinBlocType, resolveBlocsAndTrade } from "./tradeAndBlocs.js";
 
 export function canApplyProposal(
@@ -146,6 +147,18 @@ export function resolveWorldTurn(
     current.nations[id] = evRes.nation;
     eventModifiersByNation[id] = evRes.modifiers;
     current.nations[id] = applyDomesticOrders(current.nations[id], ord, rng, turn);
+    const socialRes = resolveSocialAndInternationalTurn(current.nations[id], ord, turn);
+    // function mutates nation state in place
+    if (socialRes.report.joined.length > 0) {
+      current.nations[id] .log.unshift({ turn, category: "diplomacy", text: `Gia nhập tổ chức quốc tế: ${socialRes.report.joined.join(", ")}.` });
+    }
+    if (socialRes.report.left.length > 0) {
+      current.nations[id] .log.unshift({ turn, category: "diplomacy", text: `Rút khỏi tổ chức quốc tế: ${socialRes.report.left.join(", ")}.` });
+    }
+    for (const note of socialRes.report.notesVi.slice(0,2)) {
+      const cat = note.includes("thuế carbon") ? "economy" : "policy";
+      current.nations[id] .log.unshift({ turn, category: cat as any, text: note });
+    }
   }
 
   // Step 1: Espionage & Counter-intelligence

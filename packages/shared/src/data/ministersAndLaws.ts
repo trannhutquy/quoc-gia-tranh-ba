@@ -319,6 +319,8 @@ export interface PolicyDefinition {
   description: string;
   politicalCapitalCost: number;
   quarterlyCost: number;
+  prosVi?: string[];
+  consVi?: string[];
   effects: {
     gdpGrowthDelta?: number;
     inflationDelta?: number;
@@ -331,6 +333,9 @@ export interface PolicyDefinition {
     combatPowerDelta?: number;
     counterIntelDelta?: number;
     mediaTrustDelta?: number;
+    pollutionDelta?: number;
+    educationDelta?: number;
+    fertilityDelta?: number;
     commoditySupplyBonus?: Partial<Record<CommodityId, number>>;
     factionApprovalDelta?: Partial<Record<FactionId, number>>;
   };
@@ -345,6 +350,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Ưu đãi thuế và vốn mồi cho các tổ hợp thiết kế vi mạch, thúc đẩy Kỳ lân công nghệ.",
     politicalCapitalCost: 14,
     quarterlyCost: 6,
+        prosVi: ['+Công nghệ & tăng trưởng', '+Nguồn cung bán dẫn'],
+    consVi: ['Tốn ngân sách', 'Lợi ích tập trung vào nhóm tài phiệt/công nghệ'],
     effects: {
       gdpGrowthDelta: 0.45,
       coreTechDelta: 2.2,
@@ -359,6 +366,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Tách bạch chính sách tiền tệ khỏi áp lực chính trị ngắn hạn, kìm cương lạm phát.",
     politicalCapitalCost: 16,
     quarterlyCost: 1,
+        prosVi: ['-Lạm phát', '+Pháp quyền/kỷ luật vĩ mô'],
+    consVi: ['-Ủng hộ quan liêu', 'Giảm linh hoạt chính sách ngắn hạn'],
     effects: {
       inflationDelta: -0.65,
       ruleOfLawDelta: 1.5,
@@ -373,6 +382,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Trích thặng dư tài nguyên đầu tư dài hạn, tăng sức chống chịu tài khóa.",
     politicalCapitalCost: 12,
     quarterlyCost: -4,
+        prosVi: ['+Ổn định tài khóa', '+Dự trữ chống sốc'],
+    consVi: ['Tốn vốn chính trị ban đầu', 'Lợi ích dài hạn, không thấy ngay'],
     effects: {
       gdpGrowthDelta: 0.25,
       stabilityDelta: 1.0,
@@ -386,6 +397,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Mở rộng điện tái tạo và truyền tải siêu cao áp, tăng nguồn cung Năng lượng nội địa.",
     politicalCapitalCost: 13,
     quarterlyCost: 5,
+        prosVi: ['+Năng lượng sạch', '-Ô nhiễm gián tiếp, +ủng hộ'],
+    consVi: ['Chi phí đầu tư lớn', 'Mất thời gian triển khai'],
     effects: {
       commoditySupplyBonus: { energy: 7 },
       approvalDelta: 1.2,
@@ -401,6 +414,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Trao quyền điều tra độc lập đối với quan chức cấp cao và doanh nghiệp sân sau.",
     politicalCapitalCost: 18,
     quarterlyCost: 3,
+        prosVi: ['-Tham nhũng mạnh', '+Pháp quyền/ủng hộ'],
+    consVi: ['Chạm lợi ích quan liêu/tài phiệt', 'Tốn vốn chính trị'],
     effects: {
       corruptionDelta: -2.4,
       ruleOfLawDelta: 2.2,
@@ -415,6 +430,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Xóa bỏ bổ nhiệm thân hữu, nâng cao hiệu suất bộ máy hành chính.",
     politicalCapitalCost: 14,
     quarterlyCost: 2,
+        prosVi: ['+Năng lực hành chính', '-Tham nhũng'],
+    consVi: ['Chạm lợi ích quan liêu', 'Tốn vốn chính trị'],
     effects: {
       corruptionDelta: -1.2,
       ruleOfLawDelta: 1.4,
@@ -429,6 +446,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Số hóa 100% thủ tục thuế, hải quan và đất đai để giảm tham nhũng vặt.",
     politicalCapitalCost: 12,
     quarterlyCost: 3,
+        prosVi: ['+Minh bạch, +niềm tin', '+Hiệu quả dịch vụ công'],
+    consVi: ['Chi phí đầu tư CNTT', 'Rủi ro sự cố dữ liệu'],
     effects: {
       corruptionDelta: -1.5,
       coreTechDelta: 1.0,
@@ -442,6 +461,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Đãi ngộ cạnh tranh cho công chức liêm chính, tăng lòng trung thành bộ máy.",
     politicalCapitalCost: 10,
     quarterlyCost: 5,
+        prosVi: ['+Năng lực/động lực khu vực công', '-Tham nhũng nhỏ lẻ'],
+    consVi: ['Tốn ngân sách lương', 'Áp lực tài khóa'],
     effects: {
       corruptionDelta: -1.0,
       stabilityDelta: 1.2,
@@ -457,6 +478,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Đảm bảo an ninh lương thực và tăng sản lượng nông sản xuất khẩu.",
     politicalCapitalCost: 11,
     quarterlyCost: 4,
+        prosVi: ['+Nguồn cung lương thực', '+Ổn định giá'],
+    consVi: ['Chi phí đầu tư', 'Lợi ích cần thời gian'],
     effects: {
       commoditySupplyBonus: { food: 8 },
       inflationDelta: -0.35,
@@ -471,6 +494,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Khai thác sâu đất hiếm và quặng công nghiệp phục vụ chế tạo.",
     politicalCapitalCost: 12,
     quarterlyCost: 4,
+        prosVi: ['+Nguồn cung vật liệu', '+Tăng trưởng công nghiệp'],
+    consVi: ['-Ô nhiễm môi trường', 'Tăng xung đột địa phương'],
     effects: {
       commoditySupplyBonus: { materials: 8 },
       gdpGrowthDelta: 0.35,
@@ -485,6 +510,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Cho phép các vùng giữ lại tỷ lệ thu cao hơn để tự đầu tư hạ tầng đặc thù.",
     politicalCapitalCost: 13,
     quarterlyCost: 3,
+        prosVi: ['+Tăng trưởng địa phương', '+Dịch vụ sát dân'],
+    consVi: ['Nguy cơ tham nhũng phân tán', 'Mất kiểm soát ngân sách trung ương'],
     effects: {
       stabilityDelta: 1.6,
       approvalDelta: 1.2,
@@ -498,6 +525,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Kết nối các vùng nguyên liệu với cảng nước sâu, thúc đẩy lưu thông hàng hóa.",
     politicalCapitalCost: 16,
     quarterlyCost: 7,
+        prosVi: ['+Tăng trưởng & logistics', '+Ủng hộ trung lưu'],
+    consVi: ['Nợ/chi phí rất lớn', 'Đất đai, giải phóng mặt bằng gây căng thẳng'],
     effects: {
       gdpGrowthDelta: 0.55,
       stabilityDelta: 1.0,
@@ -513,6 +542,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Bảo vệ báo chí điều tra, nâng cao niềm tin công chúng và điểm Pháp quyền.",
     politicalCapitalCost: 15,
     quarterlyCost: 1,
+        prosVi: ['+Pháp quyền/niềm tin', '-Tham nhũng'],
+    consVi: ['Có thể làm lộ bất ổn ngắn hạn', 'Tốn vốn chính trị'],
     effects: {
       ruleOfLawDelta: 2.4,
       mediaTrustDelta: 3.5,
@@ -527,6 +558,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Giảm biến động dư luận ngắn hạn nhưng làm giảm niềm tin báo chí và Pháp quyền.",
     politicalCapitalCost: 10,
     quarterlyCost: 2,
+        prosVi: ['+Ổn định ngắn hạn'],
+    consVi: ['-Pháp quyền', '-Niềm tin truyền thông'],
     effects: {
       stabilityDelta: 1.8,
       ruleOfLawDelta: -2.0,
@@ -540,6 +573,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Mạng lưới an sinh rộng khắp giúp tăng mạnh sự ủng hộ của tầng lớp lao động và trung lưu.",
     politicalCapitalCost: 14,
     quarterlyCost: 7,
+        prosVi: ['+Ủng hộ/ổn định', '+Nhân lực khỏe'],
+    consVi: ['Tốn ngân sách lớn', 'Áp lực tài khóa'],
     effects: {
       approvalDelta: 2.6,
       stabilityDelta: 1.4,
@@ -553,6 +588,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Tòa án xét xử độc lập theo thượng tôn pháp luật, trụ cột cho danh hiệu Nhà Cải cách.",
     politicalCapitalCost: 18,
     quarterlyCost: 2,
+        prosVi: ['+Pháp quyền', '+Niềm tin đầu tư'],
+    consVi: ['Giảm kiểm soát chính trị ngắn hạn', 'Mất lòng phe bảo thủ'],
     effects: {
       ruleOfLawDelta: 3.0,
       corruptionDelta: -1.3,
@@ -569,6 +606,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Tự sản xuất đạn dược, UAV và tên lửa phòng thủ, tăng sản lượng Khí tài.",
     politicalCapitalCost: 14,
     quarterlyCost: 6,
+        prosVi: ['+An ninh, +sản xuất vũ khí', '+Việc làm kỹ thuật'],
+    consVi: ['Chi phí lớn', 'Gia tăng căng thẳng khu vực'],
     effects: {
       commoditySupplyBonus: { arms: 8 },
       combatPowerDelta: 2.2,
@@ -582,6 +621,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Tinh nhuệ hóa lực lượng tác chiến và đặt quân đội dưới sự giám sát hiến định.",
     politicalCapitalCost: 16,
     quarterlyCost: 5,
+        prosVi: ['+Sức mạnh chiến đấu', '+Kỷ luật quân đội'],
+    consVi: ['Tốn ngân sách', 'Tăng ảnh hưởng phe quân sự'],
     effects: {
       combatPowerDelta: 2.5,
       ruleOfLawDelta: 1.2,
@@ -595,6 +636,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Chặn đứng gián điệp đánh cắp công nghệ và kích động bạo loạn từ nước ngoài.",
     politicalCapitalCost: 12,
     quarterlyCost: 3,
+        prosVi: ['+Phản gián', '+An ninh số'],
+    consVi: ['Chi phí công nghệ', 'Lo ngại giám sát quyền riêng tư'],
     effects: {
       counterIntelDelta: 4.0,
       coreTechDelta: 0.8,
@@ -607,6 +650,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Tăng năng lực chống phong tỏa biển và bảo vệ tàu buôn xuất nhập khẩu.",
     politicalCapitalCost: 13,
     quarterlyCost: 4,
+        prosVi: ['+An ninh biển, +thương mại', '+Ổn định vùng biển'],
+    consVi: ['Chi phí vận hành', 'Có thể gây ma sát ngoại giao'],
     effects: {
       combatPowerDelta: 1.8,
       diplomacyDelta: 0.8,
@@ -622,6 +667,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Thu hút vốn FDI và giảm chi phí logistics xuất nhập khẩu quốc tế.",
     politicalCapitalCost: 12,
     quarterlyCost: 2,
+        prosVi: ['+Tăng trưởng/thương mại', '+FDI'],
+    consVi: ['Cạnh tranh với doanh nghiệp nội địa', 'Phụ thuộc chuỗi cung ứng'],
     effects: {
       gdpGrowthDelta: 0.4,
       diplomacyDelta: 1.8,
@@ -635,6 +682,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Dự trữ chiến lược và đa dạng hóa nguồn cung, giảm thiệt hại khi bị cấm vận.",
     politicalCapitalCost: 13,
     quarterlyCost: 3,
+        prosVi: ['+An ninh kinh tế', '+Ổn định nguồn cung'],
+    consVi: ['Chi phí dự trữ/đa dạng hóa', 'Có thể tăng chi phí nhập khẩu ngắn hạn'],
     effects: {
       stabilityDelta: 1.5,
       diplomacyDelta: 1.2,
@@ -648,6 +697,8 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Gia tăng uy tín quốc tế, tạo thuận lợi khi vận động thành lập Liên minh.",
     politicalCapitalCost: 10,
     quarterlyCost: 3,
+        prosVi: ['+Ảnh hưởng ngoại giao', '+Niềm tin truyền thông'],
+    consVi: ['Hiệu quả khó đo', 'Chi phí dài hạn'],
     effects: {
       diplomacyDelta: 2.6,
       approvalDelta: 0.8,
@@ -660,12 +711,69 @@ export const POLICY_CATALOG: readonly PolicyDefinition[] = [
     description: "Đệm an toàn cho nền kinh tế trước các cú sốc đứt gãy chuỗi cung ứng khu vực.",
     politicalCapitalCost: 11,
     quarterlyCost: 4,
+        prosVi: ['+An ninh năng lượng/lương thực', '+Ổn định khi sốc'],
+    consVi: ['Chi phí lưu kho lớn', 'Kém hiệu quả vốn ngắn hạn'],
     effects: {
       commoditySupplyBonus: { food: 3, energy: 3 },
       stabilityDelta: 1.4,
       inflationDelta: -0.25,
     },
   },
+  {
+    id: "pol_progressive_tax_reform",
+    name: "Cải cách Thuế lũy tiến",
+    pillar: "economy",
+    description: "Tăng thuế nhóm thu nhập cao và doanh nghiệp lớn để mở rộng an sinh.",
+    politicalCapitalCost: 14,
+    quarterlyCost: 1,
+    prosVi: ["+Ngân sách công bằng hơn", "+Ủng hộ tầng lớp lao động/trung lưu"],
+    consVi: ["-Tăng trưởng ngắn hạn", "-Ủng hộ giới tài phiệt/đầu tư"],
+    effects: { gdpGrowthDelta: -0.1, approvalDelta: 1.2, stabilityDelta: 0.4, corruptionDelta: -0.2, factionApprovalDelta: { labor: 5, middleClass: 4, oligarchs: -6 } },
+  },
+  {
+    id: "pol_carbon_tax",
+    name: "Thuế Carbon trong nước",
+    pillar: "economy",
+    description: "Đánh thuế phát thải để giảm ô nhiễm và tạo nguồn lực chuyển đổi xanh.",
+    politicalCapitalCost: 12,
+    quarterlyCost: -2,
+    prosVi: ["-Ô nhiễm", "+Ngân sách", "Khuyến khích công nghệ sạch"],
+    consVi: ["-Tăng trưởng ngắn hạn", "Tăng áp lực giá năng lượng/lạm phát nhẹ"],
+    effects: { pollutionDelta: -2.5, gdpGrowthDelta: -0.12, inflationDelta: 0.1, approvalDelta: -0.3, factionApprovalDelta: { middleClass: -2, labor: -2 } },
+  },
+  {
+    id: "pol_family_allowance",
+    name: "Gói hỗ trợ Gia đình & Sinh con",
+    pillar: "society",
+    description: "Trợ cấp nuôi con, nhà ở trẻ và nghỉ chăm sóc để giữ mức sinh thay thế.",
+    politicalCapitalCost: 10,
+    quarterlyCost: 4,
+    prosVi: ["+Tỷ lệ sinh", "+Ủng hộ xã hội", "+Ổn định dài hạn"],
+    consVi: ["Tốn ngân sách", "Hiệu quả có độ trễ"],
+    effects: { fertilityDelta: 0.15, approvalDelta: 1.4, stabilityDelta: 0.6, factionApprovalDelta: { labor: 3, middleClass: 3 } },
+  },
+  {
+    id: "pol_education_reform",
+    name: "Cải cách Giáo dục & Kỹ năng số",
+    pillar: "society",
+    description: "Nâng chuẩn giáo viên, STEM và đào tạo nghề để tăng năng suất.",
+    politicalCapitalCost: 13,
+    quarterlyCost: 5,
+    prosVi: ["+Học vấn", "+Năng suất/GDP dài hạn", "-Tham nhũng nhẹ nhờ minh bạch"],
+    consVi: ["Tốn ngân sách", "Tác động chậm"],
+    effects: { educationDelta: 2.5, gdpGrowthDelta: 0.12, corruptionDelta: -0.2, factionApprovalDelta: { middleClass: 5 } },
+  },
+  {
+    id: "pol_immigration_open",
+    name: "Chương trình Thu hút Nhân lực",
+    pillar: "society",
+    description: "Mở visa kỹ năng cao để bù già hóa dân số và thiếu lao động.",
+    politicalCapitalCost: 11,
+    quarterlyCost: 2,
+    prosVi: ["+Dân số lao động", "+Công nghệ/tăng trưởng"],
+    consVi: ["-Ổn định xã hội ngắn hạn", "Áp lực dịch vụ công"],
+    effects: { gdpGrowthDelta: 0.25, coreTechDelta: 0.6, stabilityDelta: -0.6, approvalDelta: -0.4, factionApprovalDelta: { oligarchs: 3, labor: -3 } },
+  }
 ];
 
 export function getInitialCabinetForNation(seedOffset: number): Record<MinistryId, Minister> {

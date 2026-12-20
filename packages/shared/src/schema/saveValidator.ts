@@ -95,6 +95,21 @@ function sanitizeClampedRanges(world: WorldState): WorldState {
     nation.media.censorship = clamp(nation.media.censorship, 0, 100);
     nation.media.trust = clamp(nation.media.trust, 0, 100);
 
+    const macroAny = nation.macro as any;
+    macroAny.population = Math.max(1, Number.isFinite(macroAny.population) ? macroAny.population : 50);
+    macroAny.populationGrowth = clamp(Number(macroAny.populationGrowth ?? 0.8), -5, 5);
+    macroAny.fertilityRate = clamp(Number(macroAny.fertilityRate ?? 2.1), 0.5, 6);
+    macroAny.education = clamp(Number(macroAny.education ?? 50), 0, 100);
+    macroAny.pollution = clamp(Number(macroAny.pollution ?? 35), 0, 100);
+    macroAny.gdpPerCapita = Math.max(0, Number(macroAny.gdpPerCapita ?? nation.macro.gdp / Math.max(1, macroAny.population)));
+    macroAny.ppp = Math.max(0, Number(macroAny.ppp ?? nation.macro.gdp));
+    if (!(nation as any).international) (nation as any).international = { memberships: [] };
+    if (!(nation as any).social) (nation as any).social = { ethnicGroups: [], religions: [], lastEthnicPolicy: "balanced", lastReligionPolicy: "balanced" };
+    const frAny = nation.economy.lastFiscalReport as any;
+    if (typeof frAny.internationalOrgDues !== "number") frAny.internationalOrgDues = 0;
+    if (typeof frAny.carbonTax !== "number") frAny.carbonTax = 0;
+    if (typeof frAny.socialProgramSpend !== "number") frAny.socialProgramSpend = 0;
+
     for (const region of Object.values(nation.regions)) {
       region.control = clamp(region.control, 0, 100);
       region.discontent = clamp(region.discontent, 0, 100);
@@ -129,6 +144,43 @@ export function parseAndValidateSaveFile(rawJson: string): SaveValidationResult 
     };
   }
 
+
+  if (rawObj && typeof rawObj === "object" && (rawObj as any).world) {
+    const world: any = (rawObj as any).world;
+    if (world && world.nations) {
+      for (const n of Object.values(world.nations as Record<string, any>)) {
+        if (!n || typeof n !== "object") continue;
+        if (!n.international) n.international = { memberships: [] };
+        if (!n.social) n.social = {
+          ethnicGroups: [
+            { id: "kinh_do", nameVi: "Nhóm Kinh Đô", populationShare: 0.58, satisfaction: 62 },
+            { id: "mien_nui", nameVi: "Nhóm Miền Núi", populationShare: 0.24, satisfaction: 58 },
+            { id: "hai_dao", nameVi: "Nhóm Hải Đảo", populationShare: 0.18, satisfaction: 60 },
+          ],
+          religions: [
+            { id: "thuan_nhien", nameVi: "Đạo Thuần Nhiên", populationShare: 0.46, satisfaction: 63 },
+            { id: "tin_nguong_dan_gian", nameVi: "Tín ngưỡng Dân gian", populationShare: 0.34, satisfaction: 60 },
+            { id: "khai_sang", nameVi: "Giáo hội Khai Sáng", populationShare: 0.20, satisfaction: 57 },
+          ],
+          lastEthnicPolicy: "balanced",
+          lastReligionPolicy: "balanced",
+        };
+        const m = n.macro || (n.macro = {});
+        const pop = typeof m.population === "number" ? m.population : Math.max(5, Object.values((n.regions||{}) as Record<string,any>).reduce((a:number,r:any)=>a+(Number(r?.population)||0),0)/1000);
+        if (typeof m.population !== "number") m.population = Number(pop.toFixed(1));
+        if (typeof m.populationGrowth !== "number") m.populationGrowth = 0.8;
+        if (typeof m.fertilityRate !== "number") m.fertilityRate = 2.1;
+        if (typeof m.education !== "number") m.education = 52;
+        if (typeof m.pollution !== "number") m.pollution = 38;
+        if (typeof m.gdpPerCapita !== "number") m.gdpPerCapita = Number(((m.gdp||0) / Math.max(1, m.population||1)).toFixed(2));
+        if (typeof m.ppp !== "number") m.ppp = Number(((m.gdp||0) * 0.95).toFixed(1));
+        const fr = (n.economy||{}).lastFiscalReport || ((n.economy||{}).lastFiscalReport = {});
+        if (typeof fr.internationalOrgDues !== "number") fr.internationalOrgDues = 0;
+        if (typeof fr.carbonTax !== "number") fr.carbonTax = 0;
+        if (typeof fr.socialProgramSpend !== "number") fr.socialProgramSpend = 0;
+      }
+    }
+  }
   const parsed = WorldSaveFileSchema.safeParse(rawObj);
   if (!parsed.success) {
     const firstIssue = parsed.error.issues[0];

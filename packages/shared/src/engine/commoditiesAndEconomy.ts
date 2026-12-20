@@ -332,6 +332,9 @@ export function resolveDomesticEconomy(
   let policyGrowthDelta = 0;
   let policyInflationDelta = 0;
   let policyTechDelta = 0;
+  let policyPollutionDelta = 0;
+  let policyEducationDelta = 0;
+  let policyFertilityDelta = 0;
   for (const polId of next.policies.enacted) {
     const def = POLICY_CATALOG.find((p) => p.id === polId);
     if (!def) continue;
@@ -339,6 +342,9 @@ export function resolveDomesticEconomy(
     policyGrowthDelta += def.effects.gdpGrowthDelta ?? 0;
     policyInflationDelta += def.effects.inflationDelta ?? 0;
     policyTechDelta += def.effects.coreTechDelta ?? 0;
+    policyPollutionDelta += (def.effects as any).pollutionDelta ?? 0;
+    policyEducationDelta += (def.effects as any).educationDelta ?? 0;
+    policyFertilityDelta += (def.effects as any).fertilityDelta ?? 0;
   }
 
   const programSpend = Number(
@@ -359,6 +365,10 @@ export function resolveDomesticEconomy(
     ).toFixed(2)
   );
 
+  const socialProgramSpend = Number(((nation.economy.lastFiscalReport as any).socialProgramSpend ?? 0).toFixed(2));
+  const internationalOrgDues = Number(((nation.economy.lastFiscalReport as any).internationalOrgDues ?? 0).toFixed(2));
+  const carbonTax = Number(((nation.economy.lastFiscalReport as any).carbonTax ?? 0).toFixed(2));
+
   const netBalance = Number(
     (
       taxRevenue -
@@ -368,6 +378,9 @@ export function resolveDomesticEconomy(
       tradeSummary.reparationDelta -
       ministrySpend -
       programSpend -
+      socialProgramSpend -
+      internationalOrgDues -
+      carbonTax -
       debtInterest
     ).toFixed(2)
   );
@@ -381,7 +394,10 @@ export function resolveDomesticEconomy(
     programSpend,
     debtInterest,
     netBalance,
-  };
+    internationalOrgDues,
+    carbonTax,
+    socialProgramSpend,
+  } as any;
 
   next.resources.treasury = Number((next.resources.treasury + netBalance).toFixed(2));
   next.macro.tradeBalance = Number(
@@ -431,6 +447,11 @@ export function resolveDomesticEconomy(
     5,
     100
   );
+
+  // policy side-effects (catalog): education/pollution/fertility have trade-offs
+  next.macro.education = clamp(next.macro.education + policyEducationDelta * 0.25 + programs.rd * 1.5, 0, 100);
+  next.macro.pollution = clamp(next.macro.pollution + policyPollutionDelta * 0.25 + Math.max(0, next.macro.gdpGrowth) * 0.08 - (next.industrial.coreTech - 40) * 0.01, 0, 100);
+  next.macro.fertilityRate = clamp(next.macro.fertilityRate + policyFertilityDelta * 0.05, 0.8, 5.5);
 
   if (
     next.industrial.coreTech >= 52 &&
