@@ -294,17 +294,50 @@ button, [role="button"], select, input, textarea { -webkit-tap-highlight-color: 
 .paper-theme .text-slate-100,
 .paper-theme .text-slate-200,
 .paper-theme .text-slate-300,
+.paper-theme .text-white,
 .paper-theme .text-\[\#f4f8fc\],
+.paper-theme .text-\[\#eef6ff\],
 .paper-theme .text-\[\#dbe8f5\],
-.paper-theme .text-\[\#c7d8e8\] { color: #3b2f1d !important; }
+.paper-theme .text-\[\#d2e3f3\],
+.paper-theme .text-\[\#c7d8e8\],
+.paper-theme .text-\[\#cfe3d8\],
+.paper-theme .text-\[\#ffd6d6\],
+.paper-theme .text-\[\#fffaf0\] { color: #3b2f1d !important; }
+/* Keep readable light text on strong colored buttons/badges */
+.paper-theme .bg-red-600.text-white,
+.paper-theme .bg-red-600 .text-white,
+.paper-theme .bg-red-700.text-white,
+.paper-theme .bg-red-600.text-\[\#f4f8fc\],
+.paper-theme .bg-\[\#2f8f62\],
+.paper-theme .bg-\[\#39a774\],
+.paper-theme .bg-\[\#2f6ea6\],
+.paper-theme .bg-\[\#3a82c2\],
+.paper-theme .bg-\[\#6f8f5f\],
+.paper-theme .bg-\[\#5f7f50\],
+.paper-theme .bg-\[\#2f8f62\].text-\[\#f4f8fc\],
+.paper-theme .bg-\[\#2f6ea6\].text-\[\#f4f8fc\],
+.paper-theme .bg-\[\#6f8f5f\].text-\[\#fffaf0\] { color: #fffaf0 !important; }
+.paper-theme .bg-red-600.text-white svg,
+.paper-theme .bg-\[\#2f8f62\] svg,
+.paper-theme .bg-\[\#2f6ea6\] svg,
+.paper-theme .bg-\[\#6f8f5f\] svg { color: #fffaf0 !important; }
 .paper-theme .text-slate-400,
 .paper-theme .text-slate-500,
-.paper-theme .text-\[\#93a8bc\] { color: #75634c !important; }
+.paper-theme .text-slate-600,
+.paper-theme .text-slate-700,
+.paper-theme .text-\[\#93a8bc\],
+.paper-theme .text-\[\#a9bdd0\],
+.paper-theme .text-\[\#b7c9da\],
+.paper-theme .text-\[\#b9cbdb\],
+.paper-theme .text-\[\#7f95aa\] { color: #5f513f !important; }
 .paper-theme .text-\[\#f3d489\],
 .paper-theme .text-\[\#f0c86a\],
-.paper-theme .text-\[\#e7b85a\] { color: #8a5a16 !important; }
+.paper-theme .text-\[\#e7b85a\],
+.paper-theme .text-\[\#f6d48a\] { color: #8a5a16 !important; }
 .paper-theme .text-\[\#9bc8ff\],
-.paper-theme .text-indigo-300 { color: #5b5a88 !important; }
+.paper-theme .text-\[\#9be1ff\],
+.paper-theme .text-\[\#7fd3ff\],
+.paper-theme .text-indigo-300 { color: #355f86 !important; }
 .paper-theme .text-\[\#a5f0c7\],
 .paper-theme .text-\[\#7ee2a8\] { color: #3f6a45 !important; }
 .paper-theme .text-\[\#ffb0b0\],
