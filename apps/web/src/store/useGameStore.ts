@@ -19,6 +19,7 @@ import {
   WorldState,
 } from "@quoc-gia/shared";
 import { isAudioMuted, playSfx, setAudioMuted } from "../audio/soundEffects.js";
+import { syncMusicWithMute } from "../audio/music.js";
 import {
   HttpRoomClient,
   resolveHttpRoomEndpoint,
@@ -349,6 +350,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       const next = !get().audioMuted;
       setAudioMuted(next);
       set({ audioMuted: next });
+      syncMusicWithMute(next);
     },
     clearBanners: () => set({ toastMessageVi: null, errorBannerVi: null }),
 

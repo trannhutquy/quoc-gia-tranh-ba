@@ -293,8 +293,8 @@ export function TopCommandBar() {
             <button
               onClick={toggleAudioMute}
               className="p-2 rounded-lg bg-[#13273d] hover:bg-slate-700 text-[#c7d8e8]"
-              title={audioMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-              aria-label={audioMuted ? "Bật âm thanh" : "Tắt âm thanh"}
+              title={audioMuted ? "Bật nhạc & âm thanh" : "Tắt nhạc & âm thanh"}
+              aria-label={audioMuted ? "Bật nhạc & âm thanh" : "Tắt nhạc & âm thanh"}
             >
               {audioMuted ? (
                 <VolumeX className="w-4 h-4 text-[#7f95aa]" />

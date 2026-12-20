@@ -9,12 +9,34 @@ import { SaveManagerModal } from "./components/SaveManagerModal.js";
 import { TopCommandBar } from "./components/TopCommandBar.js";
 import { WorldAndDomesticMap } from "./components/WorldAndDomesticMap.js";
 import { useGameStore } from "./store/useGameStore.js";
+import { syncMusicWithMute } from "./audio/music.js";
 
 export default function App() {
   const mode = useGameStore((s) => s.mode);
   const toastMessageVi = useGameStore((s) => s.toastMessageVi);
   const errorBannerVi = useGameStore((s) => s.errorBannerVi);
   const clearBanners = useGameStore((s) => s.clearBanners);
+  const audioMuted = useGameStore((s) => s.audioMuted);
+
+  React.useEffect(() => {
+    if (audioMuted) return;
+    const start = () => {
+      // Respect latest mute state (e.g. if this gesture hit the mute toggle).
+      const mutedNow = useGameStore.getState().audioMuted;
+      syncMusicWithMute(mutedNow);
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+      window.removeEventListener("touchstart", start);
+    };
+    window.addEventListener("pointerdown", start);
+    window.addEventListener("keydown", start);
+    window.addEventListener("touchstart", start);
+    return () => {
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+      window.removeEventListener("touchstart", start);
+    };
+  }, [audioMuted]);
 
   if (mode === "menu" || mode === "online-lobby") {
     return (
