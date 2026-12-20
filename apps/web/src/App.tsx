@@ -4,6 +4,7 @@ import { DiplomacyChatDrawer } from "./components/DiplomacyChatDrawer.js";
 import { GovernanceTabs } from "./components/GovernanceTabs.js";
 import { GuideModal } from "./components/GuideModal.js";
 import { HomeAndLobby } from "./components/HomeAndLobby.js";
+import { IntroModal } from "./components/IntroModal.js";
 import { SaveManagerModal } from "./components/SaveManagerModal.js";
 import { TopCommandBar } from "./components/TopCommandBar.js";
 import { WorldAndDomesticMap } from "./components/WorldAndDomesticMap.js";
@@ -54,6 +55,7 @@ export default function App() {
         </div>
       </main>
 
+      <IntroModal />
       <BriefingAndOutcomeModal />
       <SaveManagerModal />
       <DiplomacyChatDrawer />

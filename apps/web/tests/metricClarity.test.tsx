@@ -16,6 +16,8 @@ function startMatch() {
     maxTurns: 16,
     playerNationId: "dai_viet",
   });
+  // Intro modal is shown on match start; dismiss to reveal briefing for these tests.
+  useGameStore.setState({ showIntroModal: false, showBriefingModal: true });
   const nation = useGameStore.getState().world?.nations.dai_viet;
   if (!nation) throw new Error("Missing test nation");
   return nation;

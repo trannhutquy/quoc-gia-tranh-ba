@@ -59,7 +59,7 @@ export function BriefingAndOutcomeModal() {
                   ? COLLAPSE_REASON_VI[me.collapsed.reason]
                   : me.goalAchieved
                     ? `Hoàn thành khát vọng: ${VICTORY_GOAL_LABELS_VI[me.setup.victoryGoal].title}!`
-                    : `${me.setup.name} Đứng hạng #${myRank}/${ranked.length} khu vực`}
+                    : `${me.setup.name} đứng hạng #${myRank}/${ranked.length} khu vực`}
               </h2>
             </div>
           </div>
@@ -85,16 +85,15 @@ export function BriefingAndOutcomeModal() {
                         {n.setup.name}{" "}
                         {n.goalAchieved && (
                           <span className="text-[#3f6a45] text-xs">
-                            ★ Đạt Khát vọng
+                            • Đạt Khát vọng
                           </span>
                         )}
                         {n.collapsed && (
-                          <span className="text-[#ff8a8a] text-xs"> (Sụp đổ)</span>
+                          <span className="text-[#a63a2b] text-xs"> (Sụp đổ)</span>
                         )}
                       </div>
                       <div className="text-[#75634c]">
-                        GDP {n.macro.gdp.toFixed(0)} tỷ • Ổn định{" "}
-                        {n.macro.stability.toFixed(0)} • Tập đoàn kỳ lân {n.industrial.unicorns}
+                        GDP {n.macro.gdp.toFixed(0)} tỷ • Ổn định {n.macro.stability.toFixed(0)} • Tập đoàn kỳ lân {n.industrial.unicorns}
                       </div>
                     </div>
                   </div>
@@ -120,7 +119,7 @@ export function BriefingAndOutcomeModal() {
                 className="px-4 py-2.5 rounded-xl bg-[#6f8f5f] hover:bg-[#5f7f50] text-[#fffaf0] font-bold text-sm flex items-center gap-2 border border-[#8aa37a]"
               >
                 <InfinityIcon className="w-4 h-4" />
-                Tiếp Tục Chế Độ Vô Tận (Endless)
+                Tiếp tục chơi vô tận (Endless)
               </button>
             )}
             <button
@@ -147,7 +146,7 @@ export function BriefingAndOutcomeModal() {
       <div className="paper-scroll-wrap anim-unfurl scroll-sheet max-w-3xl w-full max-h-[88vh] flex flex-col text-[#3b2f1d]">
         <div className="relative px-5 md:px-7 pt-7 pb-4 border-b border-[#dccfae] bg-[linear-gradient(180deg,rgba(255,251,242,0.95),rgba(246,238,220,0.88))]">
           <div className="absolute top-2 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.28em] uppercase text-[#9a825f] font-semibold">
-            Mật tấu triều đình
+            Mật lệnh triều đình
           </div>
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-2.5 text-[#7a4e12] font-bold min-w-0">
@@ -172,11 +171,10 @@ export function BriefingAndOutcomeModal() {
         </div>
 
         <div className="p-4 md:p-7 overflow-y-auto space-y-5 text-sm bg-[linear-gradient(180deg,#fffdf8_0%,#fbf5e6_100%)]">
-          {/* Headlines & Fiscal Strip */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="paper-card p-3.5 rounded-xl space-y-2">
               <div className="text-xs font-bold uppercase text-[#8a5a16]">
-                Điểm báo Đầu Quý
+                Điểm báo đầu Quý
               </div>
               {me.media.headlines.slice(0, 2).map((hl) => (
                 <p key={hl.id} className="text-xs text-[#4a3b28] leading-relaxed">
@@ -193,12 +191,7 @@ export function BriefingAndOutcomeModal() {
                   Thu thuế (sau thất thoát):
                   <MetricHelp metric="taxRevenue" />
                 </span>
-                <span
-                  className={`font-bold whitespace-nowrap ${metricToneClass(
-                    "taxRevenue",
-                    taxRevenueValue
-                  )}`}
-                >
+                <span className={`font-bold whitespace-nowrap ${metricToneClass("taxRevenue", taxRevenueValue)}`}>
                   +{taxRevenueValue.toFixed(1)} tỷ
                 </span>
               </div>
@@ -207,13 +200,7 @@ export function BriefingAndOutcomeModal() {
                   Cán cân xuất nhập khẩu & thuế quan:
                   <MetricHelp metric="tradeBalance" />
                 </span>
-                <span
-                  className={`font-bold whitespace-nowrap ${metricToneClass(
-                    "tradeBalance",
-                    tradeBalanceValue,
-                    prevTradeBalance
-                  )}`}
-                >
+                <span className={`font-bold whitespace-nowrap ${metricToneClass("tradeBalance", tradeBalanceValue, prevTradeBalance)}`}>
                   {tradeBalanceValue >= 0 ? "+" : ""}
                   {tradeBalanceValue.toFixed(1)} tỷ
                 </span>
@@ -223,12 +210,7 @@ export function BriefingAndOutcomeModal() {
                   Thặng dư / Thâm hụt ròng:
                   <MetricHelp metric="fiscalNetBalance" />
                 </span>
-                <span
-                  className={`font-extrabold whitespace-nowrap ${metricToneClass(
-                    "fiscalNetBalance",
-                    rep.netBalance
-                  )}`}
-                >
+                <span className={`font-extrabold whitespace-nowrap ${metricToneClass("fiscalNetBalance", rep.netBalance)}`}>
                   {rep.netBalance >= 0 ? "+" : ""}
                   {rep.netBalance.toFixed(1)} tỷ
                 </span>
@@ -236,7 +218,6 @@ export function BriefingAndOutcomeModal() {
             </div>
           </div>
 
-          {/* Dilemma Cards */}
           {me.events.hand.length > 0 ? (
             <div className="space-y-4">
               <div>
@@ -249,42 +230,25 @@ export function BriefingAndOutcomeModal() {
               </div>
               {me.events.hand.map((card) => {
                 const chosenId = draftOrders.eventChoices?.[card.eventId];
-                const eventDef = EVENT_CATALOG.find(
-                  (event) => event.id === card.eventId
-                );
+                const eventDef = EVENT_CATALOG.find((event) => event.id === card.eventId);
                 return (
-                  <div
-                    key={card.eventId}
-                    className="paper-card p-4 rounded-xl space-y-3"
-                  >
+                  <div key={card.eventId} className="paper-card p-4 rounded-xl space-y-3">
                     <div>
-                      <h3 className="font-display font-bold text-base md:text-lg text-[#3b2f1d]">
-                        {card.title}
-                      </h3>
-                      <p className="text-xs md:text-sm text-[#5a4832] mt-1 leading-relaxed">
-                        {card.description}
-                      </p>
+                      <h3 className="font-display font-bold text-base md:text-lg text-[#3b2f1d]">{card.title}</h3>
+                      <p className="text-xs md:text-sm text-[#5a4832] mt-1 leading-relaxed">{card.description}</p>
                     </div>
                     <div className="space-y-2">
                       {card.options.map((opt) => {
                         const isPicked = chosenId === opt.id;
-                        const optionDef = eventDef?.options.find(
-                          (option) => option.id === opt.id
-                        );
-                        const effectSummary = optionDef
-                          ? describeEventEffects(me, optionDef.effects)
-                          : null;
-                        const hasStructuredEffects = Boolean(
-                          effectSummary && effectSummary.changes.length > 0
-                        );
+                        const optionDef = eventDef?.options.find((option) => option.id === opt.id);
+                        const effectSummary = optionDef ? describeEventEffects(me, optionDef.effects) : null;
+                        const hasStructuredEffects = Boolean(effectSummary && effectSummary.changes.length > 0);
                         return (
                           <button
                             key={opt.id}
                             type="button"
                             data-testid={`event-opt-${card.eventId}-${opt.id}`}
-                            onClick={() =>
-                              chooseDilemmaOption(card.eventId, opt.id)
-                            }
+                            onClick={() => chooseDilemmaOption(card.eventId, opt.id)}
                             className={`relative w-full text-left p-3 rounded-xl border transition flex items-start justify-between gap-3 ${
                               isPicked
                                 ? "bg-[#efe0b8] border-[#c89a4a] text-[#3b2f1d] shadow-[inset_0_0_0_1px_rgba(200,154,74,0.25)]"
@@ -292,14 +256,10 @@ export function BriefingAndOutcomeModal() {
                             }`}
                           >
                             <div className="min-w-0 flex-1">
-                              <div className="font-bold text-xs md:text-sm">
-                                {opt.label}
-                              </div>
+                              <div className="font-bold text-xs md:text-sm">{opt.label}</div>
                               {hasStructuredEffects && effectSummary ? (
                                 <div className="mt-2 space-y-1.5">
-                                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#7a6a55]">
-                                    Tác động dự kiến
-                                  </div>
+                                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#7a6a55]">Tác động dự kiến</div>
                                   <div className="flex flex-wrap gap-1.5">
                                     {effectSummary.changes.map((change) => (
                                       <span
@@ -311,39 +271,22 @@ export function BriefingAndOutcomeModal() {
                                             : "border-[#d7a39a] bg-[#fbefed] text-[#9a3f33]"
                                         }`}
                                       >
-                                        <span className="font-bold">
-                                          {change.label}
-                                        </span>
-                                        <span className="font-extrabold">
-                                          {change.deltaText}
-                                        </span>
-                                        <span className="text-[10px] opacity-80">
-                                          {change.beforeText} → {change.afterText}
-                                        </span>
+                                        <span className="font-bold">{change.label}</span>
+                                        <span className="font-extrabold">{change.deltaText}</span>
+                                        <span className="text-[10px] opacity-80">{change.beforeText} → {change.afterText}</span>
                                       </span>
                                     ))}
                                   </div>
                                   {effectSummary.hasHiddenOutcome && (
-                                    <div className="text-[10px] text-[#6a5a86] italic">
-                                      Mở khóa một diễn biến mới trong các quý sau.
-                                    </div>
+                                    <div className="text-[10px] text-[#6a5a86] italic">Có thể mở ra diễn biến mới trong các quý sau.</div>
                                   )}
                                 </div>
                               ) : (
-                                <div className="text-[11px] text-[#8a5a16] mt-0.5">
-                                  {opt.hintVi}
-                                </div>
+                                <div className="text-[11px] text-[#8a5a16] mt-0.5">{opt.hintVi}</div>
                               )}
                             </div>
                             {isPicked && (
-                              <span
-                                role="img"
-                                aria-label="Đã duyệt"
-                                title="Đã duyệt"
-                                className="approval-stamp"
-                              >
-                                ĐÃ DUYỆT
-                              </span>
+                              <span role="img" aria-label="Đã duyệt" title="Đã duyệt" className="approval-stamp">ĐÃ DUYỆT</span>
                             )}
                           </button>
                         );
@@ -354,9 +297,7 @@ export function BriefingAndOutcomeModal() {
               })}
             </div>
           ) : (
-            <p className="text-xs text-[#75634c]">
-              Không có hồ sơ khẩn cấp nào tồn đọng trong quý này.
-            </p>
+            <p className="text-xs text-[#75634c]">Không có hồ sơ khẩn cấp nào tồn đọng trong quý này.</p>
           )}
         </div>
 

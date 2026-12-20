@@ -76,6 +76,7 @@ export interface GameStoreState {
   activeTab: GovernanceTabId;
   selectedForeignNationId: string | null;
   showBriefingModal: boolean;
+  showIntroModal: boolean;
   showSaveModal: boolean;
   showChatDrawer: boolean;
   showGuideModal: boolean;
@@ -91,6 +92,8 @@ export interface GameStoreState {
   setActiveTab: (tab: GovernanceTabId) => void;
   selectForeignNation: (nationId: string | null) => void;
   setShowBriefingModal: (open: boolean) => void;
+  setShowIntroModal: (open: boolean) => void;
+  dismissIntro: () => void;
   setShowSaveModal: (open: boolean) => void;
   setShowChatDrawer: (open: boolean) => void;
   setShowGuideModal: (open: boolean) => void;
@@ -187,6 +190,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           const turnAdvanced =
             (newTurn !== prevTurn && nextMode === "online-playing") ||
             justEnteredPlaying;
+          const showIntro = justEnteredPlaying && get().world?.calendar.turn === 1;
           if (turnAdvanced) {
             playSfx("turn");
           }
@@ -200,9 +204,12 @@ export const useGameStore = create<GameStoreState>((set, get) => {
             isReadySubmitted: Boolean(mySeat?.isReady),
             draftOrders: turnAdvanced ? { nationId: myId } : st.draftOrders,
             showBriefingModal:
-              turnAdvanced && (msg.world.nations[myId]?.events.hand.length ?? 0) > 0
-                ? true
-                : st.showBriefingModal,
+              showIntro
+                ? false
+                : (turnAdvanced && (msg.world.nations[myId]?.events.hand.length ?? 0) > 0)
+                  ? true
+                  : st.showBriefingModal,
+            showIntroModal: showIntro ? true : st.showIntroModal,
             selectedForeignNationId:
               st.selectedForeignNationId && msg.world.nations[st.selectedForeignNationId]
                 ? st.selectedForeignNationId
@@ -282,6 +289,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     activeTab: "overview",
     selectedForeignNationId: null,
     showBriefingModal: false,
+    showIntroModal: false,
     showSaveModal: false,
     showChatDrawer: false,
     showGuideModal: false,
@@ -304,6 +312,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         errorBannerVi: null,
         toastMessageVi: null,
         showBriefingModal: false,
+        showIntroModal: false,
         showSaveModal: false,
         showGuideModal: false,
       });
@@ -315,6 +324,14 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     setActiveTab: (activeTab) => set({ activeTab }),
     selectForeignNation: (nationId) => set({ selectedForeignNationId: nationId }),
     setShowBriefingModal: (open) => set({ showBriefingModal: open }),
+    setShowIntroModal: (open) => set({ showIntroModal: open }),
+    dismissIntro: () => {
+      const w = get().world;
+      const me = w?.nations[get().myNationId];
+      const hasHand = (me?.events.hand.length ?? 0) > 0;
+      set({ showIntroModal: false, showBriefingModal: hasHand });
+      if (!hasHand) playSfx("paper");
+    },
     setShowSaveModal: (open) => set({ showSaveModal: open }),
     setShowChatDrawer: (open) => set({ showChatDrawer: open }),
     setShowGuideModal: (open) => set({ showGuideModal: open }),
@@ -364,7 +381,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         isSandboxModified: false,
         draftOrders: { nationId: opts.playerNationId },
         selectedForeignNationId: foreignIds[0] ?? null,
-        showBriefingModal: true,
+        showBriefingModal: false,
+        showIntroModal: true,
         activeTab: "overview",
         errorBannerVi: null,
         toastMessageVi: null,
