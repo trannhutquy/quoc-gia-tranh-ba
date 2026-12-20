@@ -335,19 +335,22 @@ export function HomeAndLobby() {
         <div className="fixed inset-0 z-50 bg-[#08131f]/78 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="panel panel-glow rounded-2xl max-w-2xl w-full p-6 md:p-8 anim-rise text-center">
             <div className="mx-auto mb-4 w-20 h-20 rounded-2xl overflow-hidden border border-[#e7b85a]/40 shadow-lg shadow-[#e7b85a]/10">
-              <img src="/icon-192.png" alt="Bi?u t??ng Qu?c Gia Tranh B?" className="w-full h-full object-cover" />
+              <img src="/icon-192.png" alt="Biểu tượng Quốc Gia Tranh Bá" className="w-full h-full object-cover" />
             </div>
             <div className="text-[11px] uppercase tracking-[0.24em] text-[#f3d489] font-bold mb-2">Grand Strategy Simulation</div>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-[#f4f8fc] leading-tight">??I CHI?N L??C<br /><span className="text-[#f0c86a]">QU?C GIA TRANH B?</span></h2>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-[#f4f8fc] leading-tight">
+              ĐẠI CHIẾN LƯỢC<br />
+              <span className="text-[#f0c86a]">QUỐC GIA TRANH BÁ</span>
+            </h2>
             <p className="mt-4 text-sm md:text-base text-[#b9cbdb] leading-relaxed max-w-xl mx-auto">
-              B??c v?o vai nguy?n th? qu?c gia. C?n b?ng kinh t?, ch?nh tr?, ngo?i giao, th??ng m?i v? x? h?i qua t?ng qu?. M?i quy?t ??nh ??u c? l?i ?ch v? ??nh ??i.
+              Bước vào vai nguyên thủ quốc gia. Cân bằng kinh tế, chính trị, ngoại giao, thương mại và xã hội qua từng quý. Mỗi quyết định đều có lợi ích và đánh đổi.
             </p>
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-left">
-              <div className="panel-soft rounded-xl p-3"><div className="font-bold text-[#f4f8fc] mb-1">?i?u h?nh</div><div className="text-[#a9bdd0]">Thu?, ng?n s?ch, lu?t, n?i c?c, ?n ??nh x? h?i.</div></div>
-              <div className="panel-soft rounded-xl p-3"><div className="font-bold text-[#f4f8fc] mb-1">Ngo?i giao</div><div className="text-[#a9bdd0]">Th??ng m?i, li?n minh, t? ch?c qu?c t?, ?p l?c.</div></div>
-              <div className="panel-soft rounded-xl p-3"><div className="font-bold text-[#f4f8fc] mb-1">Th?ng cu?c</div><div className="text-[#a9bdd0]">Ho?n th?nh kh?t v?ng ho?c d?n ??u ?i?m qu?c gia.</div></div>
+              <div className="panel-soft rounded-xl p-3"><div className="font-bold text-[#f4f8fc] mb-1">Điều hành</div><div className="text-[#a9bdd0]">Thuế, ngân sách, luật, nội các, ổn định xã hội.</div></div>
+              <div className="panel-soft rounded-xl p-3"><div className="font-bold text-[#f4f8fc] mb-1">Ngoại giao</div><div className="text-[#a9bdd0]">Thương mại, liên minh, tổ chức quốc tế, áp lực.</div></div>
+              <div className="panel-soft rounded-xl p-3"><div className="font-bold text-[#f4f8fc] mb-1">Thắng cuộc</div><div className="text-[#a9bdd0]">Hoàn thành khát vọng hoặc dẫn đầu điểm quốc gia.</div></div>
             </div>
-            <button onClick={dismissAppIntro} className="mt-6 btn-primary px-7 py-3 rounded-xl font-extrabold text-sm">B?t ??u</button>
+            <button onClick={dismissAppIntro} className="mt-6 btn-primary px-7 py-3 rounded-xl font-extrabold text-sm">Bắt đầu</button>
           </div>
         </div>
       )}

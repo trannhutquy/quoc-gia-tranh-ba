@@ -1,13 +1,13 @@
 {
-  "name": "??i Chi?n L??c: Qu?c Gia Tranh B?",
-  "short_name": "Qu?c Gia Tranh B?",
+  "name": "Đại Chiến Lược: Quốc Gia Tranh Bá",
+  "short_name": "Quốc Gia Tranh Bá",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#08131f",
   "theme_color": "#08131f",
   "lang": "vi",
-  "description": "M? ph?ng ?i?u h?nh qu?c gia: ch?nh tr?, kinh t?, ngo?i giao, th??ng m?i v? li?n minh 6-10 n??c.",
+  "description": "Mô phỏng điều hành quốc gia: chính trị, kinh tế, ngoại giao, thương mại và liên minh 6-10 nước.",
   "icons": [
     {
       "src": "/icon-192.png",
