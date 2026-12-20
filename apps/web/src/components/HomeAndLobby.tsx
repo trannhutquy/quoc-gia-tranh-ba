@@ -81,6 +81,8 @@ export function HomeAndLobby() {
   const isOnlineHost = useGameStore((s) => s.isOnlineHost);
   const customServerUrl = useGameStore((s) => s.customServerUrl);
   const errorBannerVi = useGameStore((s) => s.errorBannerVi);
+  const showAppIntroModal = useGameStore((s) => s.showAppIntroModal);
+  const dismissAppIntro = useGameStore((s) => s.dismissAppIntro);
   const setCustomServerUrl = useGameStore((s) => s.setCustomServerUrl);
   const setShowSaveModal = useGameStore((s) => s.setShowSaveModal);
   const setShowGuideModal = useGameStore((s) => s.setShowGuideModal);
@@ -329,6 +331,26 @@ export function HomeAndLobby() {
 
   return (
     <div className="min-h-screen px-4 md:px-8 py-6 md:py-10 text-[#eef6ff]">
+      {showAppIntroModal && (
+        <div className="fixed inset-0 z-50 bg-[#08131f]/78 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="panel panel-glow rounded-2xl max-w-2xl w-full p-6 md:p-8 anim-rise text-center">
+            <div className="mx-auto mb-4 w-20 h-20 rounded-2xl overflow-hidden border border-[#e7b85a]/40 shadow-lg shadow-[#e7b85a]/10">
+              <img src="/icon-192.png" alt="Bi?u t??ng Qu?c Gia Tranh B?" className="w-full h-full object-cover" />
+            </div>
+            <div className="text-[11px] uppercase tracking-[0.24em] text-[#f3d489] font-bold mb-2">Grand Strategy Simulation</div>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-[#f4f8fc] leading-tight">??I CHI?N L??C<br /><span className="text-[#f0c86a]">QU?C GIA TRANH B?</span></h2>
+            <p className="mt-4 text-sm md:text-base text-[#b9cbdb] leading-relaxed max-w-xl mx-auto">
+              B??c v?o vai nguy?n th? qu?c gia. C?n b?ng kinh t?, ch?nh tr?, ngo?i giao, th??ng m?i v? x? h?i qua t?ng qu?. M?i quy?t ??nh ??u c? l?i ?ch v? ??nh ??i.
+            </p>
+            <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-left">
+              <div className="panel-soft rounded-xl p-3"><div className="font-bold text-[#f4f8fc] mb-1">?i?u h?nh</div><div className="text-[#a9bdd0]">Thu?, ng?n s?ch, lu?t, n?i c?c, ?n ??nh x? h?i.</div></div>
+              <div className="panel-soft rounded-xl p-3"><div className="font-bold text-[#f4f8fc] mb-1">Ngo?i giao</div><div className="text-[#a9bdd0]">Th??ng m?i, li?n minh, t? ch?c qu?c t?, ?p l?c.</div></div>
+              <div className="panel-soft rounded-xl p-3"><div className="font-bold text-[#f4f8fc] mb-1">Th?ng cu?c</div><div className="text-[#a9bdd0]">Ho?n th?nh kh?t v?ng ho?c d?n ??u ?i?m qu?c gia.</div></div>
+            </div>
+            <button onClick={dismissAppIntro} className="mt-6 btn-primary px-7 py-3 rounded-xl font-extrabold text-sm">B?t ??u</button>
+          </div>
+        </div>
+      )}
       <div className="max-w-7xl mx-auto space-y-6">
         <header className="panel rounded-2xl p-5 md:p-7 relative overflow-hidden anim-rise">
           <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#4fd1c5]/10 blur-2xl pointer-events-none" />

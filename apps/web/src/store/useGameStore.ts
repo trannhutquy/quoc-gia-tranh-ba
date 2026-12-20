@@ -77,6 +77,7 @@ export interface GameStoreState {
   selectedForeignNationId: string | null;
   showBriefingModal: boolean;
   showIntroModal: boolean;
+  showAppIntroModal: boolean;
   showSaveModal: boolean;
   showChatDrawer: boolean;
   showGuideModal: boolean;
@@ -94,6 +95,7 @@ export interface GameStoreState {
   setShowBriefingModal: (open: boolean) => void;
   setShowIntroModal: (open: boolean) => void;
   dismissIntro: () => void;
+  dismissAppIntro: () => void;
   setShowSaveModal: (open: boolean) => void;
   setShowChatDrawer: (open: boolean) => void;
   setShowGuideModal: (open: boolean) => void;
@@ -290,6 +292,10 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     selectedForeignNationId: null,
     showBriefingModal: false,
     showIntroModal: false,
+    showAppIntroModal:
+      typeof window !== "undefined" &&
+      !window.sessionStorage.getItem("qgtb_seen_app_intro_v1") &&
+      !(import.meta as any).env?.TEST,
     showSaveModal: false,
     showChatDrawer: false,
     showGuideModal: false,
@@ -331,6 +337,10 @@ export const useGameStore = create<GameStoreState>((set, get) => {
       const hasHand = (me?.events.hand.length ?? 0) > 0;
       set({ showIntroModal: false, showBriefingModal: hasHand });
       if (!hasHand) playSfx("paper");
+    },
+    dismissAppIntro: () => {
+      try { window.sessionStorage.setItem("qgtb_seen_app_intro_v1", "1"); } catch {}
+      set({ showAppIntroModal: false });
     },
     setShowSaveModal: (open) => set({ showSaveModal: open }),
     setShowChatDrawer: (open) => set({ showChatDrawer: open }),
