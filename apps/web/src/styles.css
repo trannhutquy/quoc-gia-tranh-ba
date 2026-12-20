@@ -220,8 +220,8 @@ body::before {
 .kpi-value { font-weight: 800; font-variant-numeric: tabular-nums; color: #3b2f1d; }
 
 .section-title {
-  font-family: "Chakra Petch", "Be Vietnam Pro", sans-serif;
-  font-weight: 700; letter-spacing: 0.02em; color: #8a5a16;
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  font-weight: 700; letter-spacing: 0.01em; color: #8a5a16;
 }
 .muted { color: var(--muted); }
 
