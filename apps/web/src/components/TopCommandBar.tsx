@@ -6,12 +6,14 @@ import {
   FastForward,
   LogOut,
   MessageSquare,
+  Music,
   Newspaper,
   Save,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import { useGameStore } from "../store/useGameStore.js";
+import { getCurrentTrack, getMusicTracks, setMusicTrack, type TrackKind } from "../audio/music.js";
 import { FlagBadge } from "./HomeAndLobby.js";
 import { MetricHelp } from "./MetricHelp.js";
 import { metricToneClass, previousMetricValue } from "../utils/metricTone.js";
@@ -36,6 +38,17 @@ export function TopCommandBar() {
   const resetToMenu = useGameStore((s) => s.resetToMenu);
 
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const [musicMenuOpen, setMusicMenuOpen] = useState(false);
+  const [currentTrackId, setCurrentTrackId] = useState<TrackKind>(() => getCurrentTrack().id);
+
+  const musicTracks = getMusicTracks();
+  const currentTrack = musicTracks.find((t) => t.id === currentTrackId) ?? musicTracks[0];
+
+  const handleSelectTrack = (id: TrackKind) => {
+    setCurrentTrackId(id);
+    setMusicMenuOpen(false);
+    void setMusicTrack(id);
+  };
 
   useEffect(() => {
     const deadline = onlineRoomMeta?.turnDeadlineEpochMs ?? null;
@@ -290,18 +303,61 @@ export function TopCommandBar() {
               <Save className="w-4 h-4" />
             </button>
 
-            <button
-              onClick={toggleAudioMute}
-              className="p-2 rounded-lg bg-[#13273d] hover:bg-slate-700 text-[#c7d8e8]"
-              title={audioMuted ? "Bật nhạc & âm thanh" : "Tắt nhạc & âm thanh"}
-              aria-label={audioMuted ? "Bật nhạc & âm thanh" : "Tắt nhạc & âm thanh"}
-            >
-              {audioMuted ? (
-                <VolumeX className="w-4 h-4 text-[#7f95aa]" />
-              ) : (
-                <Volume2 className="w-4 h-4 text-[#7ee2a8]" />
+            <div className="relative flex items-center gap-1">
+              <button
+                onClick={toggleAudioMute}
+                className="p-2 rounded-lg bg-[#13273d] hover:bg-slate-700 text-[#c7d8e8]"
+                title={audioMuted ? "Bật nhạc & âm thanh" : "Tắt nhạc & âm thanh"}
+                aria-label={audioMuted ? "Bật nhạc & âm thanh" : "Tắt nhạc & âm thanh"}
+              >
+                {audioMuted ? (
+                  <VolumeX className="w-4 h-4 text-[#7f95aa]" />
+                ) : (
+                  <Volume2 className="w-4 h-4 text-[#7ee2a8]" />
+                )}
+              </button>
+
+              <button
+                onClick={() => setMusicMenuOpen((v) => !v)}
+                className="p-2 rounded-lg bg-[#13273d] hover:bg-slate-700 text-[#c7d8e8]"
+                title={`Chọn nhạc nền (hiện tại: ${currentTrack.nameVi})`}
+                aria-label="Chọn nhạc nền"
+                aria-expanded={musicMenuOpen}
+                data-testid="music-track-button"
+              >
+                <Music className="w-4 h-4" />
+              </button>
+
+              {musicMenuOpen && (
+                <div
+                  className="absolute right-0 top-full mt-2 z-50 w-56 rounded-xl border border-[#d8c9a8] bg-[#f7f0df] shadow-xl py-1"
+                  role="menu"
+                  aria-label="Danh sách nhạc nền"
+                >
+                  <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-[#8a5a16]">
+                    Nhạc nền
+                  </p>
+                  {musicTracks.map((track) => (
+                    <button
+                      key={track.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={track.id === currentTrackId}
+                      onClick={() => handleSelectTrack(track.id)}
+                      className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-[#efe3c7] ${
+                        track.id === currentTrackId
+                          ? "font-bold text-[#3b2f1d]"
+                          : "text-[#5f513f]"
+                      }`}
+                      data-testid={`music-track-${track.id}`}
+                    >
+                      <span>{track.nameVi}</span>
+                      {track.id === currentTrackId && <span aria-hidden>✓</span>}
+                    </button>
+                  ))}
+                </div>
               )}
-            </button>
+            </div>
 
             <button
               onClick={resetToMenu}
